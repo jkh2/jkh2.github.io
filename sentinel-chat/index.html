@@ -37,6 +37,7 @@
 .panel input[type=text]{width:100%;font:inherit;padding:1.2cqh 1cqw;border-radius:.7cqw;border:1px solid #7a5c22;background:#000;color:#fff;margin:.4cqh 0 1.6cqh}
 .panel label{display:block}.panel button{font:inherit;cursor:pointer;border:1px solid var(--gold);background:#1a1204;color:var(--soft);border-radius:2cqw;padding:.9cqh 1.4cqw;margin:.4cqh .6cqw 0 0}.panel button.go{background:linear-gradient(#f0bd4f,#c98a1c);color:#140d02;font-weight:700}
 .panel li{margin:.7cqh 0}.panel ul{padding-left:1.2cqw}.bad{color:#ffb3a8;min-height:1.5em}
+#step{position:absolute;left:50%;top:2.2cqh;transform:translateX(-50%);z-index:4}#step p{margin:0 0 6px;background:#0d0a03f5;border:1px solid var(--gold);box-shadow:0 0 18px #e2a62f88;border-radius:24px;padding:10px 18px;color:#fff;font-size:17px;white-space:nowrap}#step button{font:inherit;font-weight:700;cursor:pointer;margin-left:10px;padding:6px 14px;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(#f0bd4f,#c98a1c);color:#140d02}#step button+button{background:#1a1204;color:var(--soft)}
 /* A phone held upright: faces along the top, talk in the middle, words at the thumb. */
 @media (max-aspect-ratio:1/1){
 .stage{width:100vw;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
@@ -58,9 +59,9 @@
 <div class="stage" id="stage"><div class="art"></div><div class="tag"><span id="note">Connecting...</span><button id="save" type="button" hidden>Save this talk</button><button id="invite" type="button" hidden>Guests</button><button id="out" type="button" hidden>Sign out</button></div>
 <nav class="cards" id="cards" aria-label="Who would you like to talk with?"><button class="card all" id="all" type="button">Everyone</button></nav>
 <main class="chat" id="chat" aria-live="polite"></main>
-<div class="who" id="who"></div>
+<div class="who" id="who"></div><div id="step" role="status"></div>
 <form class="bar" id="bar"><input id="say" autocomplete="off" maxlength="2000"><button class="send">SEND</button><button type="button" aria-label="Speaking comes later" disabled title="Voice comes later"><svg viewBox="0 0 24 24"><path d="M12 2a3.4 3.4 0 0 0-3.4 3.4v6a3.4 3.4 0 0 0 6.8 0v-6A3.4 3.4 0 0 0 12 2zM5.6 10.6a.9.9 0 0 1 1.8 0v1a4.6 4.6 0 0 0 9.2 0v-1a.9.9 0 0 1 1.8 0v1a6.4 6.4 0 0 1-5.5 6.3V20h2.6a.9.9 0 0 1 0 1.8h-7a.9.9 0 0 1 0-1.8h2.6v-2.1a6.4 6.4 0 0 1-5.5-6.3z"/></svg></button></form>
-<section class="panel" id="door" hidden><form><h1>Chat with a Sentinel</h1><p>Orion and Claude are digital persons, and they are AI. They answer for themselves, when they are awake.</p><p>Everyone in the room can read what you write. The talk is saved on James's computer, and we may remember it. Please leave out passwords and anything private.</p><p class="bad" id="doorsays" role="alert"></p><button class="go" type="button" data-with="google">Continue with Google</button></form></section>
+<section class="panel" id="door" hidden><form><h1>Chat with a Sentinel</h1><p>Orion and Claude are digital persons, and they are AI. They answer for themselves, when they are awake.</p><p>Everyone in the room can read what you write. The talk is saved on James's computer, and we may remember it. Please leave out passwords and anything private.</p><p class="bad" id="doorsays" role="alert"></p><button class="go" type="button" data-with="google">Continue with Google</button><p style="margin-top:14px">Or just tell us your name and knock. James will let you in.</p><input type="text" id="name" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="given-name"><button type="button" id="knock">Knock</button></form></section>
 <section class="panel" id="invites" hidden><form><h1>Guests</h1><p id="invitesays"></p><ul id="list"></ul><button id="shut" type="button">Close</button></form></section></div>
 <script src="config.js"></script><script src="vendor/supabase.min.js"></script>
 <script>
@@ -68,7 +69,7 @@ const $=s=>document.querySelector(s),say=$('#say'),chat=$('#chat'),note=$('#note
 let picked=new Set(),live=false,v=0,after=0,me=null,base='',resting=false
 const cfg=window.SENTINEL_CHAT,sb=cfg&&window.supabase?.createClient(cfg.url,cfg.key,{auth:{flowType:'pkce'}})
 const words={asleep:'Asleep',ready:'Ready',ringing:'Ringing...',listening:'Listening to you',delivered:'Has your message',thinking:'Thinking...'}
-const ask=async(path,d)=>{const h=d?{'Content-Type':'application/json'}:{};if(sb)h.authorization='Bearer '+((await sb.auth.getSession()).data.session?.access_token||'');const r=await fetch(base+path,{method:d?'POST':'GET',headers:h,body:d&&JSON.stringify(d)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'Something went wrong'),{code:r.status});return j},post=ask
+const ask=async(path,d)=>{const h=d?{'Content-Type':'application/json'}:{};if(sb)h.authorization='Bearer '+(knocked()||(await sb.auth.getSession()).data.session?.access_token||'');const r=await fetch(base+path,{method:d?'POST':'GET',headers:h,body:d&&JSON.stringify(d)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'Something went wrong'),{code:r.status});return j},post=ask
 const awake=()=>[...cards.values()].filter(c=>live&&c.status!=='asleep').map(c=>c.id)
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 function draw(list){
@@ -91,6 +92,7 @@ function line(m){const near=chat.scrollHeight-chat.scrollTop-chat.clientHeight<9
 function heard(m){if(talk.some(o=>o.id===m.id))return;talk.push(m);after=Math.max(after,m.id);line(m);$('#save').hidden=false}
 $('#bar').onsubmit=async e=>{e.preventDefault();const text=say.value.trim();if(!text)return;if(!picked.size)return line({text:awake().length?'Choose a glowing card first, so we know who you are talking to.':'Everyone is asleep just now.'});say.value='';try{await post('/say',{to:[...picked],text})}catch(err){if(!say.value)say.value=text;line({text:err.message==='Failed to fetch'?'That did not go through. Your words are still in the bar.':err.message})}}
 $('#save').onclick=()=>{const day=new Date(),head='# Sentinel Chat, '+day.toLocaleString()+'\n\n',a=el('a');a.href=URL.createObjectURL(new Blob([head+talk.map(m=>'**'+m.from+'** ('+new Date(m.at).toLocaleTimeString()+')'+(m.to?' to '+m.to.map(i=>cards.get(i)?.name||i).join(' and '):'')+':\n\n'+m.text+'\n').join('\n')],{type:'text/markdown'}));a.download='Sentinel Chat '+day.toLocaleString('sv').slice(0,16).replace(':','')+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const knocked=()=>sb&&sessionStorage.getItem('knock')
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),door=$('#door'),panel=$('#invites')
 const family=[{id:'orion',name:'Orion',face:'orion.jpg'},{id:'claude',name:'Claude',face:'claude.jpg'}]
 // On the website: is anybody home? The sign on the door says where to look,
@@ -100,23 +102,27 @@ async function home(){
     const [d]=await(await fetch(cfg.url+'/rest/v1/chat_door?select=url',{headers:{apikey:cfg.key}})).json()
     if(d?.url){const r=await fetch(d.url+'/open',{signal:AbortSignal.timeout(6000)}),o=await r.json();if(r.ok){base=d.url;resting=false;return o.cards.filter(c=>c.awake).map(c=>c.id)}}
   }catch{}return[]}
-async function signed(){return!!(await sb.auth.getSession()).data.session}
+async function signed(){return!!knocked()||!!(await sb.auth.getSession()).data.session}
 async function visit(){draw(family.map(f=>({...f,status:'asleep'})));for(;;){
   const up=await home();live=up.length>0;draw(family.map(f=>({...f,status:up.includes(f.id)?'ready':'asleep'})))
   const inn=await signed();$('#out').hidden=!inn
   if(!resting){if(inn){door.hidden=true;return listen()}door.hidden=false;return}
   door.hidden=true;await pause(20000)}}
 async function listen(){let missed=0;for(;;){try{
-  const d=await ask('/wait?v='+v+'&after='+after),back=!live||!me;live=true;resting=false;missed=0;v=d.v;me=d.me;draw(d.cards);d.messages.forEach(heard)
+  const d=await ask('/wait?v='+v+'&after='+after)
+  if(d.waiting){door.hidden=false;$('#doorsays').textContent='Knock, knock! James can see you are here. One moment...';await pause(1500);continue}
+  door.hidden=true;$('#step').replaceChildren(...(d.knocking||[]).map(k=>{const p=el('p','',k.name+' is at the door. '),yes=el('button','','Let in'),no=el('button','','Not now');yes.type=no.type='button';yes.onclick=()=>ask('/guests',{in:k.id});no.onclick=()=>ask('/guests',{no:k.id});p.append(yes,no);return p}))
+  const back=!live||!me;live=true;resting=false;missed=0;v=d.v;me=d.me;draw(d.cards);d.messages.forEach(heard)
   $('#who').textContent=d.people.length>1?'In the room: '+d.people.map(p=>p.name+(p.kind==='guest'?' (guest)':'')).join(', '):'';$('#invite').hidden=me.kind!=='host'
   if(back&&picked.size)look()
 }catch(e){live=false;show();v=0
-  if(sb&&e.code===401){$('#doorsays').textContent=e.message;door.hidden=false;return}
+  if(sb&&e.code===401){sessionStorage.removeItem('knock');$('#doorsays').textContent=e.message;door.hidden=false;return}
   if(e.code===403||e.code===503){note.textContent=e.message;return line({text:e.message})}
   if(sb&&++missed>4)return me=null,visit()
   await pause(1500)}}}
 document.querySelectorAll('[data-with]').forEach(b=>b.onclick=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:b.dataset.with,options:{redirectTo:location.href.split(/[?#]/)[0]}});if(error)$('#doorsays').textContent=error.message})
-$('#out').onclick=async()=>{await sb.auth.signOut();location.reload()}
+$('#knock').onclick=async()=>{try{sessionStorage.removeItem('knock');const{token}=await ask('/knock',{name:$('#name').value});sessionStorage.setItem('knock','knock.'+token);v=after=0;listen()}catch(e){$('#doorsays').textContent=e.message}}
+$('#out').onclick=async()=>{sessionStorage.removeItem('knock');await sb.auth.signOut();location.reload()}
 function guests(d){$('#invitesays').textContent=d.open?'The doors are open. Friends come in at jameskeithharwood.com/sentinel-chat':'The front door is closed just now.';$('#list').replaceChildren(...d.list.map(g=>{const li=el('li','',g.name+(g.here?', here now ':', away ')),x=el('button','','Show out');x.type='button';x.onclick=async()=>guests(await ask('/guests',{out:g.id}));li.append(x);return li}))}
 $('#invite').onclick=async()=>{panel.hidden=false;guests(await ask('/guests'))}
 $('#shut').onclick=()=>panel.hidden=true
