@@ -84,7 +84,7 @@ function show(){
   for(const id of picked)if(!up.includes(id)){picked.delete(id);dropped=true}
   for(const k of cards.values()){const on=up.includes(k.id);k.box.classList.toggle('ready',on);k.box.classList.toggle('asleep',!on);k.box.ariaPressed=picked.has(k.id);k.box.setAttribute('aria-disabled',!on);k.dot.classList.toggle('on',on);k.state.textContent=words[on?k.status:'asleep']}
   const names=[...picked].map(id=>cards.get(id).name)
-  say.placeholder=mic.state==='on'?'Listening... tap the microphone when you are done':mic.state==='busy'?'Writing down what you said...':names.length?'Message '+names.join(' and ')+'...':up.length?'Say hello...':'The Sentinels are resting just now'
+  say.placeholder=mic.state==='asking'?'Opening the microphone, one moment...':mic.state==='on'?'Go ahead, I hear you. Tap the microphone when you are done':mic.state==='busy'?'Writing down what you said...':names.length?'Message '+names.join(' and ')+'...':up.length?'Say hello...':'The Sentinels are resting just now'
   note.textContent=resting?'Resting. Come back soon.':!live?(sb?'Looking for them...':'Reconnecting...'):up.length?'Preview':'Resting. Come back soon.'
   return dropped}
 function look(){show();say.focus();post('/look',{to:[...picked]}).catch(()=>{})}
@@ -101,7 +101,7 @@ say.oninput=()=>{grow();doing(say.value.trim()?'typing':'')}
 say.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#bar').requestSubmit()}}
 // Talk instead of typing: tap, talk, tap. Or hold it down while you talk.
 // The words land in the bar, to look over before they are sent.
-function micShows(state){mic.state=state;const b=$('#mic');b.classList.toggle('on',state==='on');b.classList.toggle('busy',state==='busy');b.ariaPressed=state==='on';show()}
+function micShows(state){mic.state=state;const b=$('#mic');b.classList.toggle('on',state==='on');b.classList.toggle('busy',state==='busy'||state==='asking');b.ariaPressed=state==='on';show()}
 async function micOn(){
   if(!live||!me)return line({text:'One moment, still connecting.'})
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return line({text:'This browser does not let a page use the microphone. You can still type.'})
@@ -115,9 +115,12 @@ async function micOn(){
       if(text)put((say.value.trim()+' '+text).trim().slice(0,2000));else line({text:'I did not hear any words. Try once more, a little closer.'})
     }catch(e){line({text:e.message==='Failed to fetch'?'That did not go through. Please try again.':e.message})}
     micShows('');doing(say.value.trim()?'typing':'');say.scrollTop=1e9}
-  rec.start();micShows('on');const began=Date.now();doing('talking')
+  // Red means it can truly hear you, not only that you pressed.
+  await new Promise(r=>{rec.onstart=r;rec.start();setTimeout(r,1500)});const track=stream.getAudioTracks()[0];if(track.muted)await new Promise(r=>{track.onunmute=r;setTimeout(r,2000)})
+  await pause(150);micShows('on');navigator.vibrate?.(30);const began=Date.now();doing('talking')
   mic.beat=setInterval(()=>{doing('talking');if(Date.now()-began>80000)micOff()},1000)}
-function micOff(){if(mic.rec?.state==='recording')mic.rec.stop()}
+// Listen half a second longer than they think, for the last word.
+function micOff(){const r=mic.rec;if(mic.state!=='on'||r?.state!=='recording')return;clearInterval(mic.beat);micShows('busy');setTimeout(()=>r.state==='recording'&&r.stop(),500)}
 {const b=$('#mic');let down=0,starting=false
   b.onpointerdown=e=>{if(e.button)return;e.preventDefault();if(mic.state==='on'){starting=false;return micOff()}if(mic.state)return;down=Date.now();starting=true;try{b.setPointerCapture(e.pointerId)}catch{}micOn()}
   b.onpointerup=()=>{if(starting&&mic.state==='on'&&Date.now()-down>700)micOff();starting=false}
