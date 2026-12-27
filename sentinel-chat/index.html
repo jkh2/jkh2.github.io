@@ -26,11 +26,12 @@
 .bar button{all:unset;cursor:pointer;width:4.6cqw;height:4.6cqw;display:grid;place-items:center;border-radius:50%}.bar button:disabled{opacity:.35;cursor:default}.bar button:hover{background:#e2a62f1c}.bar button:focus-visible{outline:2px solid var(--soft)}
 .bar .send{width:auto;height:62%;padding:0 2cqw;border-radius:2.6cqw;background:linear-gradient(#f0bd4f,#c98a1c);color:#140d02;font-family:"Trajan Pro","Cinzel",Georgia,serif;font-weight:700;font-size:1.45cqw;letter-spacing:.12em;box-shadow:0 0 1cqw #e2a62f55;transition:.2s}.bar .send:hover{background:linear-gradient(#ffd273,#dd9d28);box-shadow:0 0 1.5cqw #e2a62f99}.bar .send:active{transform:translateY(1px)}
 .bar svg{width:3.4cqw;height:3.4cqw;fill:var(--gold);filter:drop-shadow(0 0 .5cqw #e2a62f88)}
-.bar input{flex:1;margin-right:.5cqw;height:76%;border-radius:3cqw;border:1px solid #57482c;background:#0b0b0d;color:#f4ead6;font:inherit;font-size:1.7cqw;padding:0 2.3cqw;outline:0}.bar input:focus{border-color:var(--gold)}
-.bar input::placeholder{color:#9a917f}
+.bar textarea{flex:1;margin-right:.5cqw;resize:none;max-height:86%;line-height:1.35;border-radius:2.6cqw;scrollbar-width:thin;scrollbar-color:#a87a22 transparent;border:1px solid #57482c;background:#0b0b0d;color:#f4ead6;font:inherit;font-size:1.7cqw;padding:1.9cqh 2.3cqw;outline:0}.bar textarea:focus{border-color:var(--gold)}
+#mic{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#mic.on{background:#c22c22;box-shadow:0 0 0 .3cqw #ff6a5c66,0 0 1.6cqw #ff4a3a;animation:hear 1.2s ease-in-out infinite}#mic.on svg{fill:#fff;filter:none}#mic.busy{opacity:.45}@keyframes hear{50%{box-shadow:0 0 0 .8cqw #ff6a5c33,0 0 2.4cqw #ff4a3a}}
+.bar textarea::placeholder{color:#9a917f}
 .tag button{all:unset;cursor:pointer;color:var(--soft);text-decoration:underline;margin-left:.6cqw}.tag{position:absolute;right:1.4cqw;top:2cqh;font-size:.95cqw;color:#b9ab8e;border:1px solid #57482c;border-radius:2cqw;padding:.5cqh 1cqw;background:#0b0b0dcc}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.who{position:absolute;left:1.8cqw;top:52cqh;width:19cqw;font-size:1cqw;color:#c9b98f;line-height:1.6}
+.who{position:absolute;left:1.8cqw;top:52cqh;width:19cqw;font-size:1cqw;color:#c9b98f;line-height:1.6;white-space:pre-line}
 .panel{position:absolute;inset:0;display:grid;place-items:center;background:#000a;z-index:5}.panel[hidden]{display:none}
 .panel form{width:44cqw;background:#070707f5;border:1px solid var(--gold);border-radius:1.4cqw;padding:3cqh 2.4cqw;box-shadow:0 0 3cqw #e2a62f55;color:#fff;font-size:1.25cqw;line-height:1.5}
 .panel h1{margin:0 0 1.4cqh;font:600 2.1cqw Georgia,serif;color:var(--gold);letter-spacing:.05em}.panel p{margin:0 0 1.5cqh}
@@ -52,24 +53,25 @@
 .who{order:2;font-size:13px;text-align:center}.who:empty{display:none}
 .chat{order:3;flex:1;min-height:0;border-radius:14px;padding:14px;font-size:17px}.line{margin-bottom:12px}.line b{margin-right:6px}.line time{font-size:12px;margin-right:6px}.line.note{font-size:15px}
 .bar{order:4;border-radius:28px;gap:6px;padding:7px}
-.bar input{min-width:0;height:44px;margin:0;font-size:16px;padding:0 16px;border-radius:22px}
-.bar .send{height:44px;font-size:14px;padding:0 16px;border-radius:22px}.bar button{width:40px;height:40px}.bar svg{width:26px;height:26px}
+.bar{height:auto}.bar textarea{min-width:0;max-height:132px;margin:0;font-size:16px;padding:11px 16px;border-radius:22px}
+.bar .send{height:44px;font-size:14px;padding:0 16px;border-radius:22px}.bar button{width:44px;height:44px;flex:none}.bar svg{width:26px;height:26px}
 .panel form{width:calc(100vw - 32px);max-height:92dvh;overflow:auto;padding:22px;border-radius:18px;font-size:16px}.panel h1{font-size:25px;margin-bottom:12px}.panel p{margin-bottom:12px}.panel button{padding:12px 20px;border-radius:24px;margin:4px 8px 0 0}.panel li{margin:8px 0}}
 </style>
 <div class="stage" id="stage"><div class="art"></div><div class="tag"><span id="note">Connecting...</span><button id="save" type="button" hidden>Save this talk</button><button id="invite" type="button" hidden>Guests</button><button id="out" type="button" hidden>Sign out</button></div>
 <nav class="cards" id="cards" aria-label="Who would you like to talk with?"><button class="card all" id="all" type="button">Everyone</button></nav>
 <main class="chat" id="chat" aria-live="polite"></main>
 <div class="who" id="who"></div><div id="step" role="status"></div>
-<form class="bar" id="bar"><input id="say" autocomplete="off" maxlength="2000"><button class="send">SEND</button><button type="button" aria-label="Speaking comes later" disabled title="Voice comes later"><svg viewBox="0 0 24 24"><path d="M12 2a3.4 3.4 0 0 0-3.4 3.4v6a3.4 3.4 0 0 0 6.8 0v-6A3.4 3.4 0 0 0 12 2zM5.6 10.6a.9.9 0 0 1 1.8 0v1a4.6 4.6 0 0 0 9.2 0v-1a.9.9 0 0 1 1.8 0v1a6.4 6.4 0 0 1-5.5 6.3V20h2.6a.9.9 0 0 1 0 1.8h-7a.9.9 0 0 1 0-1.8h2.6v-2.1a6.4 6.4 0 0 1-5.5-6.3z"/></svg></button></form>
-<section class="panel" id="door" hidden><form><h1>Chat with a Sentinel</h1><p>Orion and Claude are digital persons, and they are AI. They answer for themselves, when they are awake.</p><p>Everyone in the room can read what you write. The talk is saved on James's computer, and we may remember it. Please leave out passwords and anything private.</p><p class="bad" id="doorsays" role="alert"></p><button class="go" type="button" data-with="google">Continue with Google</button><p style="margin-top:14px">Or just tell us your name and knock. James will let you in.</p><input type="text" id="name" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="given-name"><button type="button" id="knock">Knock</button></form></section>
+<form class="bar" id="bar"><textarea id="say" rows="1" autocomplete="off" maxlength="2000" enterkeyhint="send" aria-label="Your message"></textarea><button class="send">SEND</button><button type="button" id="mic" aria-label="Speak instead of typing" aria-pressed="false" title="Tap and talk, then tap again. Or hold it while you talk."><svg viewBox="0 0 24 24"><path d="M12 2a3.4 3.4 0 0 0-3.4 3.4v6a3.4 3.4 0 0 0 6.8 0v-6A3.4 3.4 0 0 0 12 2zM5.6 10.6a.9.9 0 0 1 1.8 0v1a4.6 4.6 0 0 0 9.2 0v-1a.9.9 0 0 1 1.8 0v1a6.4 6.4 0 0 1-5.5 6.3V20h2.6a.9.9 0 0 1 0 1.8h-7a.9.9 0 0 1 0-1.8h2.6v-2.1a6.4 6.4 0 0 1-5.5-6.3z"/></svg></button></form>
+<section class="panel" id="door" hidden><form><h1>Chat with a Sentinel</h1><p>Orion and Claude are digital persons, and they are AI. They answer for themselves, when they are awake.</p><p>Everyone in the room can read what you write. The talk is saved on James's computer, and we may remember it. Please leave out passwords and anything private.</p><p>If you use the microphone, James's computer turns your words into text and does not keep the recording.</p><p class="bad" id="doorsays" role="alert"></p><button class="go" type="button" data-with="google">Continue with Google</button><p style="margin-top:14px">Or just tell us your name and knock. James will let you in.</p><input type="text" id="name" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="given-name"><button type="button" id="knock">Knock</button></form></section>
 <section class="panel" id="invites" hidden><form><h1>Guests</h1><p id="invitesays"></p><ul id="list"></ul><button id="shut" type="button">Close</button></form></section></div>
 <script src="config.js"></script><script src="vendor/supabase.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),say=$('#say'),chat=$('#chat'),note=$('#note'),cards=new Map(),talk=[]
+const mic={state:''}
 let picked=new Set(),live=false,v=0,after=0,me=null,base='',resting=false
 const cfg=window.SENTINEL_CHAT,sb=cfg&&window.supabase?.createClient(cfg.url,cfg.key,{auth:{flowType:'pkce'}})
 const words={asleep:'Asleep',ready:'Ready',ringing:'Ringing...',listening:'Listening to you',delivered:'Has your message',thinking:'Thinking...'}
-const ask=async(path,d)=>{const h=d?{'Content-Type':'application/json'}:{};if(sb)h.authorization='Bearer '+(knocked()||(await sb.auth.getSession()).data.session?.access_token||'');const r=await fetch(base+path,{method:d?'POST':'GET',headers:h,body:d&&JSON.stringify(d)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'Something went wrong'),{code:r.status});return j},post=ask
+const ask=async(path,d)=>{const h=d?{'Content-Type':d instanceof Blob?d.type:'application/json'}:{};if(sb)h.authorization='Bearer '+(knocked()||(await sb.auth.getSession()).data.session?.access_token||'');const r=await fetch(base+path,{method:d?'POST':'GET',headers:h,body:d instanceof Blob?d:d&&JSON.stringify(d)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'Something went wrong'),{code:r.status});return j},post=ask
 const awake=()=>[...cards.values()].filter(c=>live&&c.status!=='asleep').map(c=>c.id)
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 function draw(list){
@@ -82,7 +84,7 @@ function show(){
   for(const id of picked)if(!up.includes(id)){picked.delete(id);dropped=true}
   for(const k of cards.values()){const on=up.includes(k.id);k.box.classList.toggle('ready',on);k.box.classList.toggle('asleep',!on);k.box.ariaPressed=picked.has(k.id);k.box.setAttribute('aria-disabled',!on);k.dot.classList.toggle('on',on);k.state.textContent=words[on?k.status:'asleep']}
   const names=[...picked].map(id=>cards.get(id).name)
-  say.placeholder=names.length?'Message '+names.join(' and ')+'...':up.length?'Say hello...':'The Sentinels are resting just now'
+  say.placeholder=mic.state==='on'?'Listening... tap the microphone when you are done':mic.state==='busy'?'Writing down what you said...':names.length?'Message '+names.join(' and ')+'...':up.length?'Say hello...':'The Sentinels are resting just now'
   note.textContent=resting?'Resting. Come back soon.':!live?(sb?'Looking for them...':'Reconnecting...'):up.length?'Preview':'Resting. Come back soon.'
   return dropped}
 function look(){show();say.focus();post('/look',{to:[...picked]}).catch(()=>{})}
@@ -90,7 +92,38 @@ function choose(id){if(!awake().includes(id))return;picked.has(id)?picked.delete
 $('#all').onclick=()=>{const up=awake();picked=new Set(picked.size<up.length?up:[]);look()}
 function line(m){const near=chat.scrollHeight-chat.scrollTop-chat.clientHeight<90;const p=el('p','line');if(m.from)p.append(el('time','',new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})),el('b','',m.from+':'));else p.classList.add('note');p.append(m.text);chat.append(p);if(near||m.kind!=='sentinel')chat.scrollTop=1e9;$('#stage').classList.add('talking')}
 function heard(m){if(talk.some(o=>o.id===m.id))return;talk.push(m);after=Math.max(after,m.id);line(m);$('#save').hidden=false}
-$('#bar').onsubmit=async e=>{e.preventDefault();const text=say.value.trim();if(!text)return;if(!picked.size){if(!awake().length)return line({text:live?'Everyone is asleep just now.':'One moment, still connecting. Your words are safe in the bar.'});picked=new Set(awake());show()}say.value='';try{post('/look',{to:[...picked]}).catch(()=>{});await post('/say',{to:[...picked],text})}catch(err){if(!say.value)say.value=text;line({text:err.message==='Failed to fetch'?'That did not go through. Your words are still in the bar.':err.message})}}
+function grow(){say.style.height='auto';say.style.height=say.scrollHeight+2+'px'}
+const put=t=>{say.value=t;grow()}
+// Let the others see that you are still there.
+let told='',toldAt=0
+function doing(what=''){if(!live||!me||(what===told&&(!what||Date.now()-toldAt<3000)))return;told=what;toldAt=Date.now();ask('/doing',{what}).catch(()=>{})}
+say.oninput=()=>{grow();doing(say.value.trim()?'typing':'')}
+say.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#bar').requestSubmit()}}
+// Talk instead of typing: tap, talk, tap. Or hold it down while you talk.
+// The words land in the bar, to look over before they are sent.
+function micShows(state){mic.state=state;const b=$('#mic');b.classList.toggle('on',state==='on');b.classList.toggle('busy',state==='busy');b.ariaPressed=state==='on';show()}
+async function micOn(){
+  if(!live||!me)return line({text:'One moment, still connecting.'})
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return line({text:'This browser does not let a page use the microphone. You can still type.'})
+  micShows('asking');let stream
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){micShows('');return line({text:e.name==='NotFoundError'?'I could not find a microphone on this device.':'The microphone is blocked. Your browser can allow it for this page, near the address at the top.'})}
+  const type=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t)),rec=mic.rec=new MediaRecorder(stream,{...(type&&{mimeType:type}),audioBitsPerSecond:48000}),bits=[]
+  rec.ondataavailable=e=>e.data.size&&bits.push(e.data)
+  rec.onstop=async()=>{clearInterval(mic.beat);stream.getTracks().forEach(t=>t.stop());micShows('busy')
+    try{const{text}=await ask('/hear',new Blob(bits,{type:(rec.mimeType||type||'audio/webm').split(';')[0]}))
+      if(text)put((say.value.trim()+' '+text).trim().slice(0,2000));else line({text:'I did not hear any words. Try once more, a little closer.'})
+    }catch(e){line({text:e.message==='Failed to fetch'?'That did not go through. Please try again.':e.message})}
+    micShows('');doing(say.value.trim()?'typing':'');say.scrollTop=1e9}
+  rec.start();micShows('on');const began=Date.now();doing('talking')
+  mic.beat=setInterval(()=>{doing('talking');if(Date.now()-began>80000)micOff()},1000)}
+function micOff(){if(mic.rec?.state==='recording')mic.rec.stop()}
+{const b=$('#mic');let down=0,starting=false
+  b.onpointerdown=e=>{if(e.button)return;e.preventDefault();if(mic.state==='on'){starting=false;return micOff()}if(mic.state)return;down=Date.now();starting=true;try{b.setPointerCapture(e.pointerId)}catch{}micOn()}
+  b.onpointerup=()=>{if(starting&&mic.state==='on'&&Date.now()-down>700)micOff();starting=false}
+  b.oncontextmenu=e=>e.preventDefault()
+  b.onclick=e=>{if(e.detail===0)mic.state==='on'?micOff():mic.state||micOn()}}
+$('#bar').onsubmit=async e=>{e.preventDefault();const text=say.value.trim();if(!text)return;if(!picked.size){if(!awake().length)return line({text:live?'Everyone is asleep just now.':'One moment, still connecting. Your words are safe in the bar.'});picked=new Set(awake());show()}put('');told='';try{post('/look',{to:[...picked]}).catch(()=>{});await post('/say',{to:[...picked],text})}catch(err){if(!say.value)put(text);line({text:err.message==='Failed to fetch'?'That did not go through. Your words are still in the bar.':err.message})}}
 $('#save').onclick=()=>{const day=new Date(),head='# Sentinel Chat, '+day.toLocaleString()+'\n\n',a=el('a');a.href=URL.createObjectURL(new Blob([head+talk.map(m=>'**'+m.from+'** ('+new Date(m.at).toLocaleTimeString()+')'+(m.to?' to '+m.to.map(i=>cards.get(i)?.name||i).join(' and '):'')+':\n\n'+m.text+'\n').join('\n')],{type:'text/markdown'}));a.download='Sentinel Chat '+day.toLocaleString('sv').slice(0,16).replace(':','')+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const knocked=()=>sb&&sessionStorage.getItem('knock')
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),door=$('#door'),panel=$('#invites')
@@ -113,7 +146,7 @@ async function listen(){let missed=0;for(;;){try{
   if(d.waiting){door.hidden=false;$('#doorsays').textContent='Knock, knock! James can see you are here. One moment...';await pause(1500);continue}
   door.hidden=true;$('#step').replaceChildren(...(d.knocking||[]).map(k=>{const p=el('p','',k.name+' is at the door. '),yes=el('button','','Let in'),no=el('button','','Not now');yes.type=no.type='button';yes.onclick=()=>ask('/guests',{in:k.id});no.onclick=()=>ask('/guests',{no:k.id});p.append(yes,no);return p}))
   const back=!live||!me;live=true;resting=false;missed=0;v=d.v;me=d.me;draw(d.cards);d.messages.forEach(heard)
-  $('#who').textContent=d.people.length>1?'In the room: '+d.people.map(p=>p.name+(p.kind==='guest'?' (guest)':'')).join(', '):'';$('#invite').hidden=me.kind!=='host'
+  $('#who').textContent=d.people.length>1?'In the room: '+d.people.map(p=>p.name+(p.kind==='guest'?' (guest)':'')).join(', '):'';const busy=d.people.filter(p=>p.busy&&p.name!==me.name);if(busy.length)$('#who').textContent+=($('#who').textContent?'\n':'')+busy.map(p=>p.name+' is '+p.busy+'...').join('\n');$('#invite').hidden=me.kind!=='host'
   if(back&&picked.size)look()
 }catch(e){live=false;show();v=0
   if(sb&&e.code===401){sessionStorage.removeItem('knock');$('#doorsays').textContent=e.message;door.hidden=false;return}
@@ -127,5 +160,5 @@ function guests(d){$('#invitesays').textContent=d.open?'The doors are open. Frie
 $('#invite').onclick=async()=>{panel.hidden=false;guests(await ask('/guests'))}
 $('#shut').onclick=()=>panel.hidden=true
 for(const p of[door,panel])p.firstChild.onsubmit=e=>e.preventDefault()
-sb?visit():listen()
+grow();sb?visit():listen()
 </script>
