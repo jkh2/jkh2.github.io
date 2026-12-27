@@ -57,7 +57,7 @@
 .bar .send{height:44px;font-size:14px;padding:0 16px;border-radius:22px}.bar button{width:44px;height:44px;flex:none}.bar svg{width:26px;height:26px}
 .panel form{width:calc(100vw - 32px);max-height:92dvh;overflow:auto;padding:22px;border-radius:18px;font-size:16px}.panel h1{font-size:25px;margin-bottom:12px}.panel p{margin-bottom:12px}.panel button{padding:12px 20px;border-radius:24px;margin:4px 8px 0 0}.panel li{margin:8px 0}}
 </style>
-<div class="stage" id="stage"><div class="art"></div><div class="tag"><span id="note">Connecting...</span><button id="save" type="button" hidden>Save this talk</button><button id="invite" type="button" hidden>Guests</button><button id="out" type="button" hidden>Sign out</button></div>
+<div class="stage" id="stage"><div class="art"></div><div class="tag"><span id="note">Connecting...</span><button id="sound" type="button" aria-pressed="false">Voice off</button><button id="save" type="button" hidden>Save this talk</button><button id="invite" type="button" hidden>Guests</button><button id="out" type="button" hidden>Sign out</button></div>
 <nav class="cards" id="cards" aria-label="Who would you like to talk with?"><button class="card all" id="all" type="button">Everyone</button></nav>
 <main class="chat" id="chat" aria-live="polite"></main>
 <div class="who" id="who"></div><div id="step" role="status"></div>
@@ -71,7 +71,7 @@ const mic={state:''}
 let picked=new Set(),live=false,v=0,after=0,me=null,base='',resting=false
 const cfg=window.SENTINEL_CHAT,sb=cfg&&window.supabase?.createClient(cfg.url,cfg.key,{auth:{flowType:'pkce'}})
 const words={asleep:'Asleep',ready:'Ready',ringing:'Ringing...',listening:'Listening to you',delivered:'Has your message',thinking:'Thinking...'}
-const ask=async(path,d)=>{const h=d?{'Content-Type':d instanceof Blob?d.type:'application/json'}:{};if(sb)h.authorization='Bearer '+(knocked()||(await sb.auth.getSession()).data.session?.access_token||'');const r=await fetch(base+path,{method:d?'POST':'GET',headers:h,body:d instanceof Blob?d:d&&JSON.stringify(d)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'Something went wrong'),{code:r.status});return j},post=ask
+const ask=async(path,d,sound)=>{const h=d?{'Content-Type':d instanceof Blob?d.type:'application/json'}:{};if(sb)h.authorization='Bearer '+(knocked()||(await sb.auth.getSession()).data.session?.access_token||'');const r=await fetch(base+path,{method:d?'POST':'GET',headers:h,body:d instanceof Blob?d:d&&JSON.stringify(d)});if(sound&&r.ok)return r.arrayBuffer();const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'Something went wrong'),{code:r.status});return j},post=ask
 const awake=()=>[...cards.values()].filter(c=>live&&c.status!=='asleep').map(c=>c.id)
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 function draw(list){
@@ -91,7 +91,7 @@ function look(){show();say.focus();post('/look',{to:[...picked]}).catch(()=>{})}
 function choose(id){if(!awake().includes(id))return;picked.has(id)?picked.delete(id):picked.add(id);look()}
 $('#all').onclick=()=>{const up=awake();picked=new Set(picked.size<up.length?up:[]);look()}
 function line(m){const near=chat.scrollHeight-chat.scrollTop-chat.clientHeight<90;const p=el('p','line');if(m.from)p.append(el('time','',new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})),el('b','',m.from+':'));else p.classList.add('note');p.append(m.text);chat.append(p);if(near||m.kind!=='sentinel')chat.scrollTop=1e9;$('#stage').classList.add('talking')}
-function heard(m){if(talk.some(o=>o.id===m.id))return;talk.push(m);after=Math.max(after,m.id);line(m);$('#save').hidden=false}
+function heard(m){if(talk.some(o=>o.id===m.id))return;talk.push(m);after=Math.max(after,m.id);line(m);$('#save').hidden=false;if(sound.on&&m.kind==='sentinel')sayAloud(m)}
 function grow(){say.style.height='auto';say.style.height=say.scrollHeight+2+'px'}
 const put=t=>{say.value=t;grow()}
 // Let the others see that you are still there.
@@ -105,8 +105,17 @@ function micShows(state){mic.state=state;const b=$('#mic');b.classList.toggle('o
 // One solid tone: your turn to talk.
 let tones
 function beep(){if(tones?.state!=='running')return;const t=tones.currentTime+.02,o=tones.createOscillator(),g=tones.createGain();o.frequency.value=880;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.015);g.gain.setValueAtTime(.22,t+.2);g.gain.linearRampToValueAtTime(0,t+.24);o.connect(g).connect(tones.destination);o.start(t);o.stop(t+.25);beep.count=(beep.count||0)+1}
+const wake=()=>{try{tones??=new AudioContext;tones.resume().catch(()=>{})}catch{}}
+// Hearing the Sentinels. It comes on by itself once you talk to us aloud,
+// and stays off if you turned it off.
+const sound={on:false,no:false,line:Promise.resolve(),turn:0}
+function soundOn(on){sound.on=on;const b=$('#sound');b.textContent=on?'Voice on':'Voice off';b.ariaPressed=on;on?wake():hush()}
+function hush(){sound.turn++;try{sound.now?.stop()}catch{}}
+function sayAloud(m){const turn=sound.turn,clip=ask('/voice?id='+m.id,null,true).then(b=>tones.decodeAudioData(b));clip.catch(()=>{})
+  sound.line=sound.line.then(async()=>{try{const b=await clip;if(turn!==sound.turn||mic.state)return;await new Promise(r=>{const s=sound.now=tones.createBufferSource();s.buffer=b;s.connect(tones.destination);s.onended=r;s.start();sound.played=(sound.played||0)+1;setTimeout(r,b.duration*1000+1500)})}catch(e){if(e.code===503&&!sound.told){sound.told=true;line({text:e.message+'.'})}}})}
+$('#sound').onclick=()=>{sound.no=sound.on;soundOn(!sound.on)}
 async function micOn(){
-  try{tones??=new AudioContext;tones.resume().catch(()=>{})}catch{}
+  wake();hush();if(!sound.on&&!sound.no)soundOn(true)
   if(!live||!me)return line({text:'One moment, still connecting.'})
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return line({text:'This browser does not let a page use the microphone. You can still type.'})
   micShows('asking');let stream
