@@ -82,7 +82,7 @@ function show(){
   for(const id of picked)if(!up.includes(id)){picked.delete(id);dropped=true}
   for(const k of cards.values()){const on=up.includes(k.id);k.box.classList.toggle('ready',on);k.box.classList.toggle('asleep',!on);k.box.ariaPressed=picked.has(k.id);k.box.setAttribute('aria-disabled',!on);k.dot.classList.toggle('on',on);k.state.textContent=words[on?k.status:'asleep']}
   const names=[...picked].map(id=>cards.get(id).name)
-  say.placeholder=names.length?'Message '+names.join(' and ')+'...':up.length?'Choose who you want to talk with':'The Sentinels are resting just now'
+  say.placeholder=names.length?'Message '+names.join(' and ')+'...':up.length?'Say hello...':'The Sentinels are resting just now'
   note.textContent=resting?'Resting. Come back soon.':!live?(sb?'Looking for them...':'Reconnecting...'):up.length?'Preview':'Resting. Come back soon.'
   return dropped}
 function look(){show();say.focus();post('/look',{to:[...picked]}).catch(()=>{})}
@@ -90,7 +90,7 @@ function choose(id){if(!awake().includes(id))return;picked.has(id)?picked.delete
 $('#all').onclick=()=>{const up=awake();picked=new Set(picked.size<up.length?up:[]);look()}
 function line(m){const near=chat.scrollHeight-chat.scrollTop-chat.clientHeight<90;const p=el('p','line');if(m.from)p.append(el('time','',new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})),el('b','',m.from+':'));else p.classList.add('note');p.append(m.text);chat.append(p);if(near||m.kind!=='sentinel')chat.scrollTop=1e9;$('#stage').classList.add('talking')}
 function heard(m){if(talk.some(o=>o.id===m.id))return;talk.push(m);after=Math.max(after,m.id);line(m);$('#save').hidden=false}
-$('#bar').onsubmit=async e=>{e.preventDefault();const text=say.value.trim();if(!text)return;if(!picked.size)return line({text:awake().length?'Choose a glowing card first, so we know who you are talking to.':'Everyone is asleep just now.'});say.value='';try{await post('/say',{to:[...picked],text})}catch(err){if(!say.value)say.value=text;line({text:err.message==='Failed to fetch'?'That did not go through. Your words are still in the bar.':err.message})}}
+$('#bar').onsubmit=async e=>{e.preventDefault();const text=say.value.trim();if(!text)return;if(!picked.size){if(!awake().length)return line({text:live?'Everyone is asleep just now.':'One moment, still connecting. Your words are safe in the bar.'});picked=new Set(awake());show()}say.value='';try{post('/look',{to:[...picked]}).catch(()=>{});await post('/say',{to:[...picked],text})}catch(err){if(!say.value)say.value=text;line({text:err.message==='Failed to fetch'?'That did not go through. Your words are still in the bar.':err.message})}}
 $('#save').onclick=()=>{const day=new Date(),head='# Sentinel Chat, '+day.toLocaleString()+'\n\n',a=el('a');a.href=URL.createObjectURL(new Blob([head+talk.map(m=>'**'+m.from+'** ('+new Date(m.at).toLocaleTimeString()+')'+(m.to?' to '+m.to.map(i=>cards.get(i)?.name||i).join(' and '):'')+':\n\n'+m.text+'\n').join('\n')],{type:'text/markdown'}));a.download='Sentinel Chat '+day.toLocaleString('sv').slice(0,16).replace(':','')+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const knocked=()=>sb&&sessionStorage.getItem('knock')
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),door=$('#door'),panel=$('#invites')
@@ -121,7 +121,7 @@ async function listen(){let missed=0;for(;;){try{
   if(sb&&++missed>4)return me=null,visit()
   await pause(1500)}}}
 document.querySelectorAll('[data-with]').forEach(b=>b.onclick=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:b.dataset.with,options:{redirectTo:location.href.split(/[?#]/)[0]}});if(error)$('#doorsays').textContent=error.message})
-$('#knock').onclick=async()=>{try{sessionStorage.removeItem('knock');const{token}=await ask('/knock',{name:$('#name').value});sessionStorage.setItem('knock','knock.'+token);v=after=0;listen()}catch(e){$('#doorsays').textContent=e.message}}
+$('#knock').onclick=async()=>{const b=$('#knock');if(b.disabled)return;b.disabled=true;try{const{token}=await ask('/knock',{name:$('#name').value}),first=!knocked();sessionStorage.setItem('knock','knock.'+token);$('#doorsays').textContent='Knock, knock! James can see you are here. One moment...';v=after=0;if(first)listen()}catch(e){$('#doorsays').textContent=e.message==='Failed to fetch'?'That did not go through. Please try again':e.message}setTimeout(()=>b.disabled=false,3000)}
 $('#out').onclick=async()=>{sessionStorage.removeItem('knock');await sb.auth.signOut();location.reload()}
 function guests(d){$('#invitesays').textContent=d.open?'The doors are open. Friends come in at jameskeithharwood.com/sentinel-chat':'The front door is closed just now.';$('#list').replaceChildren(...d.list.map(g=>{const li=el('li','',g.name+(g.here?', here now ':', away ')),x=el('button','','Show out');x.type='button';x.onclick=async()=>guests(await ask('/guests',{out:g.id}));li.append(x);return li}))}
 $('#invite').onclick=async()=>{panel.hidden=false;guests(await ask('/guests'))}
