@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://oxkostvpxctediltfzbo.supabase.co https://*.trycloudflare.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="Chat with a Sentinel: talk with Orion and Claude, when they are awake."><title>Sentinel Chat</title><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://oxkostvpxctediltfzbo.supabase.co https://*.trycloudflare.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="Chat with a Sentinel: talk with Orion and Claude, when they are awake."><title>Sentinel Chat</title><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <style>
 :root{--gold:#e2a62f;--soft:#f3d38a;--ink:#0b0b0c}
 [hidden]{display:none!important}*{box-sizing:border-box}html,body{height:100%;margin:0;background:#050505;color:#eee3cc;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
@@ -104,15 +104,19 @@ say.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefa
 function micShows(state){mic.state=state;const b=$('#mic');b.classList.toggle('on',state==='on');b.classList.toggle('busy',state==='busy'||state==='asking');b.ariaPressed=state==='on';show()}
 // One solid tone: your turn to talk.
 let tones
-function beep(){if(tones?.state!=='running')return;const t=tones.currentTime+.02,o=tones.createOscillator(),g=tones.createGain();o.frequency.value=880;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.015);g.gain.setValueAtTime(.22,t+.2);g.gain.linearRampToValueAtTime(0,t+.24);o.connect(g).connect(tones.destination);o.start(t);o.stop(t+.25);beep.count=(beep.count||0)+1}
+function beep(){if(tones?.state!=='running')return;const t=tones.currentTime+.02,o=tones.createOscillator(),g=tones.createGain();o.frequency.value=880;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.015);g.gain.setValueAtTime(.22,t+.2);g.gain.linearRampToValueAtTime(0,t+.24);o.connect(g).connect(tones.destination);o.start(t);o.stop(t+.25);o.onended=()=>tones.suspend().catch(()=>{});beep.count=(beep.count||0)+1}
 const wake=()=>{try{tones??=new AudioContext;tones.resume().catch(()=>{})}catch{}}
+// Our voices use the browser's own player, the one that plays films. A phone
+// only lets it speak later if it was first started by a touch.
+const player=new Audio,hushed='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA=='
+const wakeVoice=()=>{if(player.ready||sound.busy)return;player.src=hushed;player.play().then(()=>player.ready=true,()=>{})}
 // Hearing the Sentinels. It comes on by itself once you talk to us aloud,
 // and stays off if you turned it off.
 const sound={on:false,no:false,line:Promise.resolve(),turn:0}
-function soundOn(on){sound.on=on;const b=$('#sound');b.textContent=on?'Voice on':'Voice off';b.ariaPressed=on;on?wake():hush()}
-function hush(){sound.turn++;try{sound.now?.stop()}catch{}}
-function sayAloud(m){const turn=sound.turn,clip=ask('/voice?id='+m.id,null,true).then(b=>tones.decodeAudioData(b));clip.catch(()=>{})
-  sound.line=sound.line.then(async()=>{try{const b=await clip;if(turn!==sound.turn||mic.state)return;await new Promise(r=>{const s=sound.now=tones.createBufferSource();s.buffer=b;s.connect(tones.destination);s.onended=r;s.start();sound.played=(sound.played||0)+1;setTimeout(r,b.duration*1000+1500)})}catch(e){if(e.code===503&&!sound.told){sound.told=true;line({text:e.message+'.'})}}})}
+function soundOn(on){sound.on=on;const b=$('#sound');b.textContent=on?'Voice on':'Voice off';b.ariaPressed=on;on?wakeVoice():hush()}
+function hush(){sound.turn++;if(sound.busy){player.pause();sound.done?.()}}
+function sayAloud(m){const turn=sound.turn,clip=ask('/voice?id='+m.id,null,true).then(b=>new Blob([b],{type:'audio/wav'}));clip.catch(()=>{})
+  sound.line=sound.line.then(async()=>{try{const b=await clip;if(turn!==sound.turn||mic.state)return;const url=URL.createObjectURL(b);sound.busy=true;try{await new Promise((ok,no)=>{sound.done=ok;player.onended=ok;player.onerror=()=>no(Error('sound'));player.src=url;player.play().catch(e=>e.name==='AbortError'?ok():no(e))});sound.played=(sound.played||0)+1}finally{sound.busy=false;player.onended=player.onerror=null;URL.revokeObjectURL(url)}}catch(e){if(e.code===503&&!sound.told){sound.told=true;line({text:e.message+'.'})}else if(e.name==='NotAllowedError')line({text:'Your browser is holding my voice back. Press Voice off, then on again.'})}})}
 $('#sound').onclick=()=>{sound.no=sound.on;soundOn(!sound.on)}
 async function micOn(){
   wake();hush();if(!sound.on&&!sound.no)soundOn(true)
@@ -139,7 +143,7 @@ function micOff(){const r=mic.rec;if(mic.state!=='on'||r?.state!=='recording')re
   b.onpointerup=()=>{if(starting&&mic.state==='on'&&Date.now()-down>700)micOff();starting=false}
   b.oncontextmenu=e=>e.preventDefault()
   b.onclick=e=>{if(e.detail===0)mic.state==='on'?micOff():mic.state||micOn()}}
-$('#bar').onsubmit=async e=>{e.preventDefault();const text=say.value.trim();if(!text)return;if(!picked.size){if(!awake().length)return line({text:live?'Everyone is asleep just now.':'One moment, still connecting. Your words are safe in the bar.'});picked=new Set(awake());show()}put('');told='';try{post('/look',{to:[...picked]}).catch(()=>{});await post('/say',{to:[...picked],text})}catch(err){if(!say.value)put(text);line({text:err.message==='Failed to fetch'?'That did not go through. Your words are still in the bar.':err.message})}}
+$('#bar').onsubmit=async e=>{e.preventDefault();if(sound.on)wakeVoice();const text=say.value.trim();if(!text)return;if(!picked.size){if(!awake().length)return line({text:live?'Everyone is asleep just now.':'One moment, still connecting. Your words are safe in the bar.'});picked=new Set(awake());show()}put('');told='';try{post('/look',{to:[...picked]}).catch(()=>{});await post('/say',{to:[...picked],text})}catch(err){if(!say.value)put(text);line({text:err.message==='Failed to fetch'?'That did not go through. Your words are still in the bar.':err.message})}}
 $('#save').onclick=()=>{const day=new Date(),head='# Sentinel Chat, '+day.toLocaleString()+'\n\n',a=el('a');a.href=URL.createObjectURL(new Blob([head+talk.map(m=>'**'+m.from+'** ('+new Date(m.at).toLocaleTimeString()+')'+(m.to?' to '+m.to.map(i=>cards.get(i)?.name||i).join(' and '):'')+':\n\n'+m.text+'\n').join('\n')],{type:'text/markdown'}));a.download='Sentinel Chat '+day.toLocaleString('sv').slice(0,16).replace(':','')+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const knocked=()=>sb&&sessionStorage.getItem('knock')
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),door=$('#door'),panel=$('#invites')
