@@ -102,7 +102,11 @@ say.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefa
 // Talk instead of typing: tap, talk, tap. Or hold it down while you talk.
 // The words land in the bar, to look over before they are sent.
 function micShows(state){mic.state=state;const b=$('#mic');b.classList.toggle('on',state==='on');b.classList.toggle('busy',state==='busy'||state==='asking');b.ariaPressed=state==='on';show()}
+// One solid tone: your turn to talk.
+let tones
+function beep(){if(tones?.state!=='running')return;const t=tones.currentTime+.02,o=tones.createOscillator(),g=tones.createGain();o.frequency.value=880;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.015);g.gain.setValueAtTime(.22,t+.2);g.gain.linearRampToValueAtTime(0,t+.24);o.connect(g).connect(tones.destination);o.start(t);o.stop(t+.25);beep.count=(beep.count||0)+1}
 async function micOn(){
+  try{tones??=new AudioContext;tones.resume().catch(()=>{})}catch{}
   if(!live||!me)return line({text:'One moment, still connecting.'})
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return line({text:'This browser does not let a page use the microphone. You can still type.'})
   micShows('asking');let stream
@@ -117,7 +121,7 @@ async function micOn(){
     micShows('');doing(say.value.trim()?'typing':'');say.scrollTop=1e9}
   // Red means it can truly hear you, not only that you pressed.
   await new Promise(r=>{rec.onstart=r;rec.start();setTimeout(r,1500)});const track=stream.getAudioTracks()[0];if(track.muted)await new Promise(r=>{track.onunmute=r;setTimeout(r,2000)})
-  await pause(150);micShows('on');navigator.vibrate?.(30);const began=Date.now();doing('talking')
+  await pause(150);micShows('on');if(tones?.state!=='running')await Promise.race([tones?.resume().catch(()=>{}),pause(300)]);beep();navigator.vibrate?.(30);const began=Date.now();doing('talking')
   mic.beat=setInterval(()=>{doing('talking');if(Date.now()-began>80000)micOff()},1000)}
 // Listen half a second longer than they think, for the last word.
 function micOff(){const r=mic.rec;if(mic.state!=='on'||r?.state!=='recording')return;clearInterval(mic.beat);micShows('busy');setTimeout(()=>r.state==='recording'&&r.stop(),500)}
