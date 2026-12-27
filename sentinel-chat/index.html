@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://oxkostvpxctediltfzbo.supabase.co https://*.trycloudflare.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="Chat with a Sentinel: talk with Orion and Claude, when they are awake."><title>Sentinel Chat</title><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width">
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://oxkostvpxctediltfzbo.supabase.co https://*.trycloudflare.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="Chat with a Sentinel: talk with Orion and Claude, when they are awake."><title>Sentinel Chat</title><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <style>
 :root{--gold:#e2a62f;--soft:#f3d38a;--ink:#0b0b0c}
 [hidden]{display:none!important}*{box-sizing:border-box}html,body{height:100%;margin:0;background:#050505;color:#eee3cc;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
@@ -37,6 +37,23 @@
 .panel input[type=text]{width:100%;font:inherit;padding:1.2cqh 1cqw;border-radius:.7cqw;border:1px solid #7a5c22;background:#000;color:#fff;margin:.4cqh 0 1.6cqh}
 .panel label{display:block}.panel button{font:inherit;cursor:pointer;border:1px solid var(--gold);background:#1a1204;color:var(--soft);border-radius:2cqw;padding:.9cqh 1.4cqw;margin:.4cqh .6cqw 0 0}.panel button.go{background:linear-gradient(#f0bd4f,#c98a1c);color:#140d02;font-weight:700}
 .panel li{margin:.7cqh 0}.panel ul{padding-left:1.2cqw}.bad{color:#ffb3a8;min-height:1.5em}
+/* A phone held upright: faces along the top, talk in the middle, words at the thumb. */
+@media (max-aspect-ratio:1/1){
+.stage{width:100vw;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.art{background-size:auto 46vh;background-repeat:no-repeat;background-position:50% 27vh}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(#050505 27vh,#0000 30vh,#0000 61vh,#050505 65vh)}
+.tag,.cards,.chat,.bar,.who{position:relative;inset:auto;width:auto;height:auto}
+.tag{order:0;align-self:center;font-size:13px;padding:5px 14px;border-radius:20px}.tag button{margin-left:12px;padding:4px 0}
+.cards{order:1;flex-direction:row;flex-wrap:wrap;gap:8px}
+.card{flex:1 1 40%;gap:10px;padding:8px;border-radius:14px}.card.all{flex:1 1 100%;padding:9px;font-size:15px}
+.face{width:46px;height:56px;border-radius:8px}.name{font-size:17px}.sub{font-size:12px;margin-top:4px;gap:5px}.dot{width:8px;height:8px}
+.card.ready{box-shadow:0 0 14px #e2a62f80,inset 0 0 12px #e2a62f2e;animation:none}.card.ready[aria-pressed=true]{outline-width:2px}
+.who{order:2;font-size:13px;text-align:center}.who:empty{display:none}
+.chat{order:3;flex:1;min-height:0;border-radius:14px;padding:14px;font-size:17px}.line{margin-bottom:12px}.line b{margin-right:6px}.line time{font-size:12px;margin-right:6px}.line.note{font-size:15px}
+.bar{order:4;border-radius:28px;gap:6px;padding:7px}
+.bar input{min-width:0;height:44px;margin:0;font-size:16px;padding:0 16px;border-radius:22px}
+.bar .send{height:44px;font-size:14px;padding:0 16px;border-radius:22px}.bar button{width:40px;height:40px}.bar svg{width:26px;height:26px}
+.panel form{width:calc(100vw - 32px);max-height:92dvh;overflow:auto;padding:22px;border-radius:18px;font-size:16px}.panel h1{font-size:25px;margin-bottom:12px}.panel p{margin-bottom:12px}.panel button{padding:12px 20px;border-radius:24px;margin:4px 8px 0 0}.panel li{margin:8px 0}}
 </style>
 <div class="stage" id="stage"><div class="art"></div><div class="tag"><span id="note">Connecting...</span><button id="save" type="button" hidden>Save this talk</button><button id="invite" type="button" hidden>Guests</button><button id="out" type="button" hidden>Sign out</button></div>
 <nav class="cards" id="cards" aria-label="Who would you like to talk with?"><button class="card all" id="all" type="button">Everyone</button></nav>
