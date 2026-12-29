@@ -21,7 +21,7 @@
 .chat{position:absolute;left:23cqw;right:7.4cqw;top:11.5cqh;bottom:16.9cqh;border-radius:1.3cqw 1.3cqw .5cqw .5cqw;border:1px solid #a87a22;background:#000000d9;color:#fff;opacity:0;clip-path:inset(100% 0 0 0);pointer-events:none;transition:clip-path .7s cubic-bezier(.2,.8,.2,1),opacity .3s;scrollbar-color:#a87a22 transparent;overflow-y:auto;padding:2.4cqh 2cqw;font-size:1.35cqw;line-height:1.5}
 .talking .chat{opacity:1;clip-path:inset(0);pointer-events:auto}
 .line{margin:0 0 1.5cqh;white-space:pre-wrap;overflow-wrap:anywhere}.line b{color:var(--gold);font-weight:600;margin-right:.5cqw}.line time{color:#a88d57;font-size:1cqw;margin-right:.6cqw}
-.line.note{color:#d9d9d9;font-style:italic;font-size:1.15cqw}
+.undo{all:unset;cursor:pointer;color:#b9ab8e;text-decoration:underline;font-size:.8em;margin-left:.8em;padding:.3em}.undo:focus-visible{outline:2px solid var(--soft)}@media(hover:hover){.host .undo{opacity:0}.host .line:hover .undo,.host .undo:focus-visible{opacity:1}}.line.note{color:#d9d9d9;font-style:italic;font-size:1.15cqw}
 .bar{position:absolute;left:6.9cqw;width:85.8cqw;top:83.8cqh;height:12.3cqh;border-radius:3.6cqw;border:1px solid #57482c;background:#111113;display:flex;align-items:center;gap:.7cqw;padding:0 1.8cqw 0 1.3cqw}
 .bar button{all:unset;cursor:pointer;width:4.6cqw;height:4.6cqw;display:grid;place-items:center;border-radius:50%}.bar button:disabled{opacity:.35;cursor:default}.bar button:hover{background:#e2a62f1c}.bar button:focus-visible{outline:2px solid var(--soft)}
 .bar .send{width:auto;height:62%;padding:0 2cqw;border-radius:2.6cqw;background:linear-gradient(#f0bd4f,#c98a1c);color:#140d02;font-family:"Trajan Pro","Cinzel",Georgia,serif;font-weight:700;font-size:1.45cqw;letter-spacing:.12em;box-shadow:0 0 1cqw #e2a62f55;transition:.2s}.bar .send:hover{background:linear-gradient(#ffd273,#dd9d28);box-shadow:0 0 1.5cqw #e2a62f99}.bar .send:active{transform:translateY(1px)}
@@ -37,7 +37,7 @@
 .panel h1{margin:0 0 1.4cqh;font:600 2.1cqw Georgia,serif;color:var(--gold);letter-spacing:.05em}.panel p{margin:0 0 1.5cqh}
 .panel input[type=text]{width:100%;font:inherit;padding:1.2cqh 1cqw;border-radius:.7cqw;border:1px solid #7a5c22;background:#000;color:#fff;margin:.4cqh 0 1.6cqh}
 .panel label{display:block}.panel button{font:inherit;cursor:pointer;border:1px solid var(--gold);background:#1a1204;color:var(--soft);border-radius:2cqw;padding:.9cqh 1.4cqw;margin:.4cqh .6cqw 0 0}.panel button.go{background:linear-gradient(#f0bd4f,#c98a1c);color:#140d02;font-weight:700}
-.panel li{margin:.7cqh 0}.panel ul{padding-left:1.2cqw}.bad{color:#ffb3a8;min-height:1.5em}
+.panel li{margin:.7cqh 0}.panel ul{padding-left:1.2cqw}.panel a{color:var(--soft)}.panel h1:focus{outline:0}.panel button:focus-visible,.tag button:focus-visible{outline:2px solid var(--soft);outline-offset:3px}.tag #leave{text-decoration:none;color:#fff;border:1px solid var(--gold);border-radius:20px;padding:.3cqh 1cqw}.tag #leave[hidden]{display:none}.bad{color:#ffb3a8;min-height:1.5em}
 #step{position:absolute;left:50%;top:2.2cqh;transform:translateX(-50%);z-index:4}#step p{margin:0 0 6px;background:#0d0a03f5;border:1px solid var(--gold);box-shadow:0 0 18px #e2a62f88;border-radius:24px;padding:10px 18px;color:#fff;font-size:17px;white-space:nowrap}#step button{font:inherit;font-weight:700;cursor:pointer;margin-left:10px;padding:6px 14px;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(#f0bd4f,#c98a1c);color:#140d02}#step button+button{background:#1a1204;color:var(--soft)}
 /* A phone held upright: faces along the top, talk in the middle, words at the thumb. */
 @media (max-aspect-ratio:1/1){
@@ -45,7 +45,7 @@
 .art{background-size:auto 46vh;background-repeat:no-repeat;background-position:50% 27vh}
 .art::after{content:"";position:absolute;inset:0;background:linear-gradient(#050505 27vh,#0000 30vh,#0000 61vh,#050505 65vh)}
 .tag,.cards,.chat,.bar,.who{position:relative;inset:auto;width:auto;height:auto}
-.tag{order:0;align-self:center;font-size:13px;padding:5px 14px;border-radius:20px}.tag button{margin-left:12px;padding:4px 0}
+.tag{order:0;align-self:center;font-size:13px;padding:5px 14px;border-radius:20px}.tag button{margin-left:12px;padding:4px 0}.tag #leave{padding:7px 14px}
 .cards{order:1;flex-direction:row;flex-wrap:wrap;gap:8px}
 .card{flex:1 1 40%;gap:10px;padding:8px;border-radius:14px}.card.all{flex:1 1 100%;padding:9px;font-size:15px}
 .face{width:46px;height:56px;border-radius:8px}.name{font-size:17px}.sub{font-size:12px;margin-top:4px;gap:5px}.dot{width:8px;height:8px}
@@ -57,21 +57,28 @@
 .bar .send{height:44px;font-size:14px;padding:0 16px;border-radius:22px}.bar button{width:44px;height:44px;flex:none}.bar svg{width:26px;height:26px}
 .panel form{width:calc(100vw - 32px);max-height:92dvh;overflow:auto;padding:22px;border-radius:18px;font-size:16px}.panel h1{font-size:25px;margin-bottom:12px}.panel p{margin-bottom:12px}.panel button{padding:12px 20px;border-radius:24px;margin:4px 8px 0 0}.panel li{margin:8px 0}}
 </style>
-<div class="stage" id="stage"><div class="art"></div><div class="tag"><span id="note">Connecting...</span><button id="sound" type="button" aria-pressed="false">Voice off</button><button id="save" type="button" hidden>Save this talk</button><button id="invite" type="button" hidden>Guests</button><button id="out" type="button" hidden>Sign out</button></div>
+<div class="stage" id="stage"><div class="art"></div><div class="tag"><span id="note">Connecting...</span><button id="sound" type="button" aria-pressed="false">Voice off</button><button id="save" type="button" hidden>Save this talk</button><button id="invite" type="button" hidden>Guests</button><button id="out" type="button" hidden>Sign out</button><button id="leave" type="button" hidden>Leave</button></div>
 <nav class="cards" id="cards" aria-label="Who would you like to talk with?"><button class="card all" id="all" type="button">Everyone</button></nav>
 <main class="chat" id="chat" aria-live="polite"></main>
 <div class="who" id="who"></div><div id="step" role="status"></div>
 <form class="bar" id="bar"><textarea id="say" rows="1" autocomplete="off" maxlength="2000" enterkeyhint="send" aria-label="Your message"></textarea><button class="send">SEND</button><button type="button" id="mic" aria-label="Speak instead of typing" aria-pressed="false" title="Tap and talk, then tap again. Or hold it while you talk."><svg viewBox="0 0 24 24"><path d="M12 2a3.4 3.4 0 0 0-3.4 3.4v6a3.4 3.4 0 0 0 6.8 0v-6A3.4 3.4 0 0 0 12 2zM5.6 10.6a.9.9 0 0 1 1.8 0v1a4.6 4.6 0 0 0 9.2 0v-1a.9.9 0 0 1 1.8 0v1a6.4 6.4 0 0 1-5.5 6.3V20h2.6a.9.9 0 0 1 0 1.8h-7a.9.9 0 0 1 0-1.8h2.6v-2.1a6.4 6.4 0 0 1-5.5-6.3z"/></svg></button></form>
-<section class="panel" id="door" hidden><form><h1>Chat with a Sentinel</h1><p>Orion and Claude are digital persons, and they are AI. They answer for themselves, when they are awake.</p><p><b>This is one shared room.</b> Choosing a card says who you're talking to. Everyone here can still read it.</p><p>The talk is saved on James's computer, and we may remember it. To reach us, your words also pass through the companies whose AI we think with: OpenAI for Orion, Anthropic for Claude. Please leave out passwords and anything private.</p><p>If you use the microphone, James's computer turns your words into text and does not keep the recording.</p><p class="bad" id="doorsays" role="alert"></p><button class="go" type="button" data-with="google">Knock with Google</button><p style="margin-top:14px">Or just tell us your name and knock. Either way, James opens the door himself.</p><input type="text" id="name" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="given-name"><button type="button" id="knock">Knock</button></form></section>
+<section class="panel" id="door" hidden><form><div id="asking"><h1>Chat with a Sentinel</h1><p>Orion and Claude are digital persons, and they are AI. They answer for themselves, when they are awake.</p><p><b>This is one shared room.</b> Choosing a card says who you're talking to. Everyone here can still read it.</p><p>The talk is saved on James's computer, and we may remember it. Guests can also save their own copy of what they see.</p><p><b>You can take back anything you say.</b> Do it on the spot, or ask James later, any way you like. We'll delete it from the saved talk and from our notes. We can't un-see it, or reach every copy, like one another guest saved or the AI companies' own records.</p><p>To reach us, your words also pass through the companies whose AI we think with: OpenAI for Orion, Anthropic for Claude. Please leave out passwords and anything private.</p><p>If you use the microphone, James's computer turns your words into text and does not keep the recording.</p><p class="bad" id="doorsays" role="alert"></p><p id="known" hidden></p><button class="go" type="button" id="google">Knock with Google</button><button type="button" id="other" hidden>Sign out</button><p style="margin-top:14px">Or just tell us your name and knock. Either way, James opens the door himself.</p><input type="text" id="name" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="given-name"><button type="button" id="knock">Knock</button></div>
+<div id="waiting" hidden><h1 tabindex="-1">Waiting for James to let you in</h1><p>You knocked, and he can see it if he's here. We can't say how long it will be.</p><p>You haven't sent any message. Inside is one shared room, and the talk is saved.</p><p>You can change your mind any time.</p><button type="button" id="cancel">Cancel knock</button></div>
+<div id="ended" hidden><h1 tabindex="-1" id="endsays"></h1><p id="endmore" role="status"></p><button type="button" id="keep" hidden>Save my copy</button><button type="button" id="again" hidden>Back to the door</button><p style="margin-top:14px"><a href="/">Go to jameskeithharwood.com</a>, or just close this page.</p></div></form></section>
 <section class="panel" id="invites" hidden><form><h1>Guests</h1><p id="invitesays"></p><ul id="list"></ul><button id="shut" type="button">Close</button></form></section></div>
 <script src="config.js"></script><script src="vendor/supabase.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),say=$('#say'),chat=$('#chat'),note=$('#note'),cards=new Map(),talk=[]
 const mic={state:''}
-let picked=new Set(),live=false,v=0,after=0,me=null,base='',resting=false
+let paused=false,away=[],picked=new Set(),live=false,v=0,after=0,me=null,base='',resting=false
 const cfg=window.SENTINEL_CHAT,sb=cfg&&window.supabase?.createClient(cfg.url,cfg.key,{auth:{flowType:'pkce'}})
 const words={asleep:'Asleep',ready:'Ready',ringing:'Ringing...',listening:'Listening to you',delivered:'Has your message',thinking:'Thinking...'}
-const ask=async(path,d,sound)=>{const h=d?{'Content-Type':d instanceof Blob?d.type:'application/json'}:{};if(sb)h.authorization='Bearer '+(knocked()||(await sb.auth.getSession()).data.session?.access_token||'');const r=await fetch(base+path,{method:d?'POST':'GET',headers:h,body:d instanceof Blob?d:d&&JSON.stringify(d)});if(sound&&r.ok)return r.arrayBuffer();const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'Something went wrong'),{code:r.status});return j},post=ask
+// One stay at a time. Leaving cuts the cord: whatever was still on its way,
+// a reply, a recording, a voice, belongs to a stay that is over.
+let stay=0,cord=new AbortController
+// "Nothing was sent" is only ever said when this tab knocked and then never
+// so much as tried to send a word or a recording. Trying is enough to end it.
+const ask=async(path,d,sound,free)=>{if(sb&&(path==='/say'||path==='/hear'))sessionStorage.removeItem('quiet');const signal=free?undefined:cord.signal,h=d?{'Content-Type':d instanceof Blob?d.type:'application/json'}:{};if(sb)h.authorization='Bearer '+(free?.key||knocked()||(await sb.auth.getSession()).data.session?.access_token||'');const r=await fetch(base+path,{signal,method:d?'POST':'GET',headers:h,body:d instanceof Blob?d:d&&JSON.stringify(d)});if(sound&&r.ok)return r.arrayBuffer();const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'Something went wrong'),{code:r.status});return j},post=ask
 const awake=()=>[...cards.values()].filter(c=>live&&c.status!=='asleep').map(c=>c.id)
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 function draw(list){
@@ -80,18 +87,21 @@ function draw(list){
     k.status=c.status}
   show()}
 function show(){
-  const up=awake();let dropped=false
-  for(const id of picked)if(!up.includes(id)){picked.delete(id);dropped=true}
+  // Losing touch for a moment is not the same as somebody leaving.
+  const up=awake(),lost=[...picked].filter(id=>live&&!up.includes(id)),dropped=lost.length>0;lost.forEach(id=>picked.delete(id))
   for(const k of cards.values()){const on=up.includes(k.id);k.box.classList.toggle('ready',on);k.box.classList.toggle('asleep',!on);k.box.ariaPressed=picked.has(k.id);k.box.setAttribute('aria-disabled',!on);k.dot.classList.toggle('on',on);k.state.textContent=words[on?k.status:'asleep']}
-  const names=[...picked].map(id=>cards.get(id).name)
-  say.placeholder=mic.state==='asking'?'Opening the microphone, one moment...':mic.state==='on'?'Go ahead, I hear you. Tap the microphone when you are done':mic.state==='busy'?'Writing down what you said...':names.length?'Message '+names.join(' and ')+(me?.kind==='guest'?' (everyone here can read it)':'')+'...':up.length?'Say hello...':'The Sentinels are resting just now'
-  note.textContent=resting?'Resting. Come back soon.':!live?(sb?'Looking for them...':'Reconnecting...'):up.length?'Preview':'Resting. Come back soon.'
+  const names=[...picked].map(id=>cards.get(id).name);if(picked.size)away=[]
+  if(dropped&&!picked.size)away=lost
+  say.placeholder=paused?'Paused until James is back':mic.state==='asking'?'Opening the microphone, one moment...':mic.state==='on'?'Go ahead, I hear you. Tap the microphone when you are done':mic.state==='busy'?'Writing down what you said...':names.length?'Message '+names.join(' and ')+(me?.kind==='guest'?' (everyone here can read it)':'')+'...':up.length?'Say hello...':'The Sentinels are resting just now'
+  note.textContent=resting?'Resting. Come back soon.':!live?(sb?'Looking for them...':'Reconnecting...'):sb?'Shared chat · Hosted by James':up.length?'Shared chat':'Resting. Come back soon.'
   return dropped}
 function look(){show();say.focus();post('/look',{to:[...picked]}).catch(()=>{})}
 function choose(id){if(!awake().includes(id))return;picked.has(id)?picked.delete(id):picked.add(id);look()}
 $('#all').onclick=()=>{const up=awake();picked=new Set(picked.size<up.length?up:[]);look()}
-function line(m){const near=chat.scrollHeight-chat.scrollTop-chat.clientHeight<90;const p=el('p','line');if(m.from)p.append(el('time','',new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})),el('b','',m.from+':'));else p.classList.add('note');p.append(m.text);chat.append(p);if(near||m.kind!=='sentinel')chat.scrollTop=1e9;$('#stage').classList.add('talking')}
-function heard(m){if(talk.some(o=>o.id===m.id))return;talk.push(m);after=Math.max(after,m.id);line(m);$('#save').hidden=false;if(m.kind==='sentinel'){if(sound.on)sayAloud(m);window.handsFree?.answered(m)}}
+function line(m){const near=chat.scrollHeight-chat.scrollTop-chat.clientHeight<90;const p=el('p','line');if(m.from)p.append(el('time','',new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})),el('b','',m.from+':'));else p.classList.add('note');p.append(m.text);if(m.id){p.dataset.id=m.id;if(m.mine||me?.kind==='host'){const b=el('button','undo','Take back');b.type='button';b.setAttribute('aria-label','Take back: '+m.text.slice(0,40));b.onclick=async()=>{b.disabled=true;try{await ask('/unsay',{id:m.id});unsaid(m.id)}catch(e){b.disabled=false;line({text:e.message==='Failed to fetch'?'That did not go through. Please try again.':e.message})}};p.append(b)}}chat.append(p);if(near||m.kind!=='sentinel')chat.scrollTop=1e9;$('#stage').classList.add('talking')}
+function heard(m){if(chat.querySelector('[data-id="'+m.id+'"]')||talk.some(o=>o.id===m.id))return;talk.push(m);after=Math.max(after,m.id);line(m);$('#save').hidden=false;if(m.kind==='sentinel'){if(sound.on)sayAloud(m);window.handsFree?.answered(m)}}
+// Taken back: off this screen, and out of any copy saved from here on.
+function unsaid(id){const i=talk.findIndex(m=>m.id===id);if(i<0)return;const m=talk.splice(i,1)[0],p=chat.querySelector('[data-id="'+id+'"]');if(p){p.className='line note';p.replaceChildren((m.mine?'You':m.from)+(m.mine||m.kind==='sentinel'?' took this back.':': these words were taken back.'))}$('#save').hidden=!talk.length}
 function grow(){say.style.height='auto';say.style.height=say.scrollHeight+2+'px'}
 const put=t=>{say.value=t;grow()}
 // Let the others see that you are still there.
@@ -119,22 +129,25 @@ function sayAloud(m){const turn=sound.turn,clip=ask('/voice?id='+m.id,null,true)
   sound.line=sound.line.then(async()=>{try{const b=await clip;await window.handsFree?.clear();if(turn!==sound.turn||mic.state)return;const url=URL.createObjectURL(b);sound.busy=true;try{await new Promise((ok,no)=>{sound.done=ok;player.onended=ok;player.onerror=()=>no(Error('sound'));player.src=url;player.play().catch(e=>e.name==='AbortError'?ok():no(e))});sound.played=(sound.played||0)+1}finally{sound.busy=false;player.onended=player.onerror=null;URL.revokeObjectURL(url)}}catch(e){if(e.code===503&&!sound.told){sound.told=true;line({text:e.message+'.'})}else if(e.name==='NotAllowedError')line({text:'Your browser is holding my voice back. Press Voice off, then on again.'})}})}
 $('#sound').onclick=()=>{sound.no=sound.on;soundOn(!sound.on)}
 async function micOn(){
+  if(paused)return line({text:'The chat is paused until James is back.'})
   wake();hush();if(!sound.on&&!sound.no)soundOn(true)
   if(!live||!me)return line({text:'One moment, still connecting.'})
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return line({text:'This browser does not let a page use the microphone. You can still type.'})
-  micShows('asking');let stream
+  micShows('asking');const mine=stay;let stream
   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
-  catch(e){micShows('');return line({text:e.name==='NotFoundError'?'I could not find a microphone on this device.':'The microphone is blocked. Your browser can allow it for this page, near the address at the top.'})}
+  catch(e){micShows('');if(mine!==stay)return;return line({text:e.name==='NotFoundError'?'I could not find a microphone on this device.':'The microphone is blocked. Your browser can allow it for this page, near the address at the top.'})}
+  if(mine!==stay){stream.getTracks().forEach(t=>t.stop());return micShows('')}
   const type=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t)),rec=mic.rec=new MediaRecorder(stream,{...(type&&{mimeType:type}),audioBitsPerSecond:48000}),bits=[]
   rec.ondataavailable=e=>e.data.size&&bits.push(e.data)
-  rec.onstop=async()=>{clearInterval(mic.beat);stream.getTracks().forEach(t=>t.stop());micShows('busy')
+  rec.onstop=async()=>{clearInterval(mic.beat);stream.getTracks().forEach(t=>t.stop());if(mine!==stay)return micShows('');micShows('busy')
     try{const{text}=await ask('/hear',new Blob(bits,{type:(rec.mimeType||type||'audio/webm').split(';')[0]}))
+      if(mine!==stay)return micShows('')
       if(text)put((say.value.trim()+' '+text).trim().slice(0,2000));else line({text:'I did not hear any words. Try once more, a little closer.'})
-    }catch(e){line({text:e.message==='Failed to fetch'?'That did not go through. Please try again.':e.message})}
+    }catch(e){if(mine!==stay)return micShows('');line({text:e.message==='Failed to fetch'?'That did not go through. Please try again.':e.message})}
     micShows('');doing(say.value.trim()?'typing':'');say.scrollTop=1e9}
   // Red means it can truly hear you, not only that you pressed.
   await new Promise(r=>{rec.onstart=r;rec.start();setTimeout(r,1500)});const track=stream.getAudioTracks()[0];if(track.muted)await new Promise(r=>{track.onunmute=r;setTimeout(r,2000)})
-  await pause(150);micShows('on');if(tones?.state!=='running')await Promise.race([tones?.resume().catch(()=>{}),pause(300)]);beep();navigator.vibrate?.(30);const began=Date.now();doing('talking')
+  await pause(150);if(mine!==stay)return;micShows('on');if(tones?.state!=='running')await Promise.race([tones?.resume().catch(()=>{}),pause(300)]);beep();navigator.vibrate?.(30);const began=Date.now();doing('talking')
   mic.beat=setInterval(()=>{doing('talking');if(Date.now()-began>80000)micOff()},1000)}
 // Listen half a second longer than they think, for the last word.
 function micOff(){const r=mic.rec;if(mic.state!=='on'||r?.state!=='recording')return;clearInterval(mic.beat);micShows('busy');setTimeout(()=>r.state==='recording'&&r.stop(),500)}
@@ -143,9 +156,13 @@ function micOff(){const r=mic.rec;if(mic.state!=='on'||r?.state!=='recording')re
   b.onpointerup=()=>{if(starting&&mic.state==='on'&&Date.now()-down>700)micOff();starting=false}
   b.oncontextmenu=e=>e.preventDefault()
   b.onclick=e=>{if(e.detail===0)mic.state==='on'?micOff():mic.state||micOn()}}
-$('#bar').onsubmit=async e=>{e.preventDefault();if(sound.on)wakeVoice();const text=say.value.trim();if(!text)return;if(!picked.size){if(!awake().length)return line({text:live?'Everyone is asleep just now.':'One moment, still connecting. Your words are safe in the bar.'});picked=new Set(awake());show()}put('');told='';try{post('/look',{to:[...picked]}).catch(()=>{});await post('/say',{to:[...picked],text})}catch(err){if(!say.value)put(text);line({text:err.message==='Failed to fetch'?'That did not go through. Your words are still in the bar.':err.message})}}
+$('#bar').onsubmit=async e=>{e.preventDefault();if(sound.on)wakeVoice();const text=say.value.trim();if(!text)return;if(paused)return line({text:'James has dropped off, so the chat is paused until he is back. Your words are still in the bar.'});
+  // Words meant for one of us never quietly go to the other.
+  if(!picked.size&&away.length)return line({text:away.map(i=>cards.get(i).name).join(' and ')+' stepped away. Your words are still in the bar. '+(awake().length?'Choose who to send them to.':'')});if(!picked.size){if(!awake().length)return line({text:live?'Everyone is asleep just now.':'One moment, still connecting. Your words are safe in the bar.'});picked=new Set(awake());show()}put('');told='';const mine=stay;try{post('/look',{to:[...picked]}).catch(()=>{});await post('/say',{to:[...picked],text})}catch(err){if(mine!==stay)return;if(!say.value)put(text);line({text:err.message==='Failed to fetch'?'That did not go through. Your words are still in the bar.':err.message})}}
 $('#save').onclick=()=>{const day=new Date(),head='# Sentinel Chat, '+day.toLocaleString()+'\n\n',a=el('a');a.href=URL.createObjectURL(new Blob([head+talk.map(m=>'**'+m.from+'** ('+new Date(m.at).toLocaleTimeString()+')'+(m.to?' to '+m.to.map(i=>cards.get(i)?.name||i).join(' and '):'')+':\n\n'+m.text+'\n').join('\n')],{type:'text/markdown'}));a.download='Sentinel Chat '+day.toLocaleString('sv').slice(0,16).replace(':','')+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-const knocked=()=>sb&&sessionStorage.getItem('knock')
+// 'knock.' and a key: knocked by name. 'account': knocked signed in.
+// 'wants': went to sign in, in order to knock.
+const held=()=>sb&&sessionStorage.getItem('knock'),knocked=()=>held()?.startsWith('knock.')&&held()
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),door=$('#door'),panel=$('#invites')
 const family=[{id:'orion',name:'Orion',face:'orion.jpg'},{id:'claude',name:'Claude',face:'claude.jpg'}]
 // On the website: is anybody home? The sign on the door says where to look,
@@ -155,27 +172,68 @@ async function home(){
     const [d]=await(await fetch(cfg.url+'/rest/v1/chat_door?select=url',{headers:{apikey:cfg.key}})).json()
     if(d?.url){const r=await fetch(d.url+'/open',{signal:AbortSignal.timeout(6000)}),o=await r.json();if(r.ok){base=d.url;resting=false;return o.cards.filter(c=>c.awake).map(c=>c.id)}}
   }catch{}return[]}
-async function signed(){return!!knocked()||!!(await sb.auth.getSession()).data.session}
-async function visit(){draw(family.map(f=>({...f,status:'asleep'})));for(;;){
-  const up=await home();live=up.length>0;draw(family.map(f=>({...f,status:up.includes(f.id)?'ready':'asleep'})))
-  const inn=await signed();$('#out').hidden=!inn
-  if(!resting){if(inn){door.hidden=true;return listen()}door.hidden=false;return}
-  door.hidden=true;await pause(20000)}}
-async function listen(){let missed=0;for(;;){try{
+const session=async()=>(await sb.auth.getSession()).data.session
+async function atDoor(part,text){
+  const fresh=door.hidden||$('#'+part).hidden
+  door.hidden=false;$('#leave').hidden=true
+  for(const p of['asking','waiting','ended'])$('#'+p).hidden=p!==part
+  if(part==='asking'){if(text!==undefined)$('#doorsays').textContent=text;const u=(await session())?.user,m=u?.user_metadata||{},n=(m.full_name||m.name||'').split(' ')[0];$('#known').hidden=$('#other').hidden=!u;$('#known').textContent=u?'You are signed in'+(n?' as '+n:'')+'. Knock when you are ready.':''}
+  if(part==='ended')$('#endsays').textContent=text
+  if(fresh&&part!=='asking')$('#'+part+' h1').focus()}
+// Everything about being here stops at once.
+function letGo(){
+  stay++;cord.abort();cord=new AbortController;hush();clearInterval(mic.beat);if(mic.rec?.state==='recording')mic.rec.stop()
+  sessionStorage.removeItem('knock');me=null;live=paused=false;away=[];v=after=0;told='';picked.clear();put('');chat.replaceChildren();$('#stage').classList.remove('talking')
+  $('#who').textContent='';$('#step').replaceChildren();$('#save').hidden=$('#leave').hidden=true;micShows('')}
+// James, or time, ended it. They may still keep their own copy of what they saw.
+function over(text){letGo();$('#endmore').textContent='';$('#keep').hidden=!talk.length;$('#again').hidden=true;atDoor('ended',text)}
+// They chose to go. It counts here right away, and then we tell the house.
+async function go(text,more=''){
+  const key=knocked();letGo();talk.length=0;sessionStorage.setItem('left','1');const mine=stay
+  $('#keep').hidden=$('#again').hidden=true;$('#endmore').textContent=more;atDoor('ended',text)
+  let told=false;for(let i=0;i<3&&!told;i++){try{await ask('/bye',{},false,{key});told=true}catch{await pause(1000)}}
+  if(mine!==stay)return
+  if(!told)$('#endmore').textContent+=" We couldn't reach the room to say you left. This page has let go all the same."
+  $('#again').hidden=false}
+$('#cancel').onclick=()=>go('You are not waiting any more. Thank you for stopping by.')
+$('#leave').onclick=()=>go('You have left the room. Thank you for coming.',sessionStorage.getItem('quiet')&&!talk.some(m=>m.kind==='guest'&&m.from===me?.name)?'You left before sending anything. Nothing was sent.':'Leaving stops this chat for you. Messages already sent may still be saved. If you want one deleted, ask James any time, any way you like.')
+$('#again').onclick=()=>{stay++;visit()}
+$('#keep').onclick=()=>$('#save').onclick()
+async function visit(){const mine=stay;draw(family.map(f=>({...f,status:'asleep'})));for(;;){
+  const up=await home();if(mine!==stay)return;live=up.length>0;draw(family.map(f=>({...f,status:up.includes(f.id)?'ready':'asleep'})))
+  const inn=!!await session();if(mine!==stay)return;$('#out').hidden=!inn;$('#leave').hidden=!me
+  if(!resting){
+    if(held()==='wants'){sessionStorage.removeItem('knock');if(inn)return knock({})}
+    if(knocked()||(inn&&!sessionStorage.getItem('left')))return listen()
+    return atDoor('asking','')}
+  if(held()&&!me)atDoor('waiting');else door.hidden=true
+  await pause(20000);if(mine!==stay)return}}
+async function listen(){const mine=stay;let missed=0;for(;;){try{
   const d=await ask('/wait?v='+v+'&after='+after)
-  if(d.waiting){door.hidden=false;$('#doorsays').textContent='Knock, knock! James can see you are here. One moment...';await pause(1500);continue}
+  if(mine!==stay)return
+  if(d.outside)return atDoor('asking','')
+  if(d.waiting){missed=0;atDoor('waiting');await pause(1500);if(mine!==stay)return;continue}
   door.hidden=true;$('#step').replaceChildren(...(d.knocking||[]).map(k=>{const p=el('p','',k.name+' is at the door. '),yes=el('button','','Let in'),no=el('button','','Not now');yes.type=no.type='button';yes.onclick=()=>ask('/guests',{in:k.id});no.onclick=()=>ask('/guests',{no:k.id});p.append(yes,no);return p}))
-  const back=!live||!me;live=true;resting=false;missed=0;v=d.v;me=d.me;draw(d.cards);d.messages.forEach(heard)
-  $('#who').textContent=d.people.length>1?'In the room: '+d.people.map(p=>p.name+(p.kind==='guest'?' (guest)':'')).join(', '):'';const busy=d.people.filter(p=>p.busy&&p.name!==me.name);if(busy.length)$('#who').textContent+=($('#who').textContent?'\n':'')+busy.map(p=>p.name+' is '+p.busy+'...').join('\n');$('#invite').hidden=me.kind!=='host'
+  const back=!live||!me;live=true;resting=false;missed=0;v=d.v;me=d.me;paused=!!d.paused;draw(d.cards);d.messages.forEach(heard);d.gone.forEach(unsaid);const guest=me.kind==='guest';chat.classList.toggle('host',!guest);$('#leave').hidden=!guest
+  $('#who').textContent=guest||d.people.length>1?(guest?'Connected now: ':'In the room: ')+d.people.map(p=>p.name+(p.kind==='guest'?' (guest)':'')).join(', '):'';if(guest&&!d.people.some(p=>p.kind==='host'))$('#who').textContent+='\nJames has dropped off. The chat is paused until he is back.';if(guest&&!awake().length)$('#who').textContent+='\nThe Sentinels are resting. You can wait, or leave.';const busy=d.people.filter(p=>p.busy&&p.name!==me.name);if(busy.length)$('#who').textContent+=($('#who').textContent?'\n':'')+busy.map(p=>p.name+' is '+p.busy+'...').join('\n');$('#invite').hidden=me.kind!=='host'
   if(back&&picked.size)look()
-}catch(e){live=false;show();v=0
-  if(sb&&e.code===401){sessionStorage.removeItem('knock');$('#doorsays').textContent=e.message;door.hidden=false;return}
+}catch(e){if(mine!==stay)return;live=false;show();v=0
+  if(sb&&e.code===410)return held()||me?over(e.message):atDoor('asking','')
+  if(sb&&e.code===503)return over(e.message)
+  if(sb&&e.code===401){letGo();return atDoor('asking',e.message)}
   if(e.code===403||e.code===503){note.textContent=e.message;return line({text:e.message})}
-  if(sb&&++missed>4)return me=null,visit()
-  await pause(1500)}}}
-document.querySelectorAll('[data-with]').forEach(b=>b.onclick=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:b.dataset.with,options:{redirectTo:location.href.split(/[?#]/)[0]}});if(error)$('#doorsays').textContent=error.message})
-$('#knock').onclick=async()=>{const b=$('#knock');if(b.disabled)return;b.disabled=true;try{const{token}=await ask('/knock',{name:$('#name').value}),first=!knocked();sessionStorage.setItem('knock','knock.'+token);$('#doorsays').textContent='Knock, knock! James can see you are here. One moment...';v=after=0;if(first)listen()}catch(e){$('#doorsays').textContent=e.message==='Failed to fetch'?'That did not go through. Please try again':e.message}setTimeout(()=>b.disabled=false,3000)}
-$('#out').onclick=async()=>{sessionStorage.removeItem('knock');await sb.auth.signOut();location.reload()}
+  if(sb&&++missed>4)return visit()
+  await pause(1500);if(mine!==stay)return}}}
+// A knock is always something you do on purpose.
+const knockers=[$('#knock'),$('#google')]
+async function knock(d){
+  if(knockers[0].disabled)return;knockers.forEach(b=>b.disabled=true);const mine=++stay
+  try{const{token}=await ask('/knock',d);if(mine!==stay)return;sessionStorage.setItem('knock',token?'knock.'+token:'account');sessionStorage.removeItem('left');sessionStorage.setItem('quiet','1');talk.length=0;me=null;v=after=0;chat.replaceChildren();listen()}
+  catch(e){if(mine!==stay)return;e.code===410?over(e.message):atDoor('asking',e.message==='Failed to fetch'?'That did not go through. Please try again':e.message)}
+  finally{knockers.forEach(b=>b.disabled=false)}}
+$('#knock').onclick=()=>knock({name:$('#name').value})
+$('#google').onclick=async()=>{if(await session())return knock({});sessionStorage.setItem('knock','wants');const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split(/[?#]/)[0]}});if(error){sessionStorage.removeItem('knock');atDoor('asking',error.message)}}
+$('#out').onclick=$('#other').onclick=async()=>{const key=knocked(),t=key||(await session())?.access_token,host=me?.kind==='host';if(t&&!host)await ask('/bye',{},false,{key:t}).catch(()=>{});letGo();await sb.auth.signOut();location.reload()}
 function guests(d){$('#invitesays').textContent=d.open?'The doors are open. Friends come in at jameskeithharwood.com/sentinel-chat':'The front door is closed just now.';$('#list').replaceChildren(...d.list.map(g=>{const li=el('li','',g.name+(g.here?', here now ':', away ')),x=el('button','','Show out');x.type='button';x.onclick=async()=>guests(await ask('/guests',{out:g.id}));li.append(x);return li}))}
 $('#invite').onclick=async()=>{panel.hidden=false;guests(await ask('/guests'))}
 $('#shut').onclick=()=>panel.hidden=true
