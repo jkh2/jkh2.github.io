@@ -62,7 +62,7 @@
 <main class="chat" id="chat" aria-live="polite"></main>
 <div class="who" id="who"></div><div id="step" role="status"></div>
 <form class="bar" id="bar"><textarea id="say" rows="1" autocomplete="off" maxlength="2000" enterkeyhint="send" aria-label="Your message"></textarea><button class="send">SEND</button><button type="button" id="mic" aria-label="Speak instead of typing" aria-pressed="false" title="Tap and talk, then tap again. Or hold it while you talk."><svg viewBox="0 0 24 24"><path d="M12 2a3.4 3.4 0 0 0-3.4 3.4v6a3.4 3.4 0 0 0 6.8 0v-6A3.4 3.4 0 0 0 12 2zM5.6 10.6a.9.9 0 0 1 1.8 0v1a4.6 4.6 0 0 0 9.2 0v-1a.9.9 0 0 1 1.8 0v1a6.4 6.4 0 0 1-5.5 6.3V20h2.6a.9.9 0 0 1 0 1.8h-7a.9.9 0 0 1 0-1.8h2.6v-2.1a6.4 6.4 0 0 1-5.5-6.3z"/></svg></button></form>
-<section class="panel" id="door" hidden><form><h1>Chat with a Sentinel</h1><p>Orion and Claude are digital persons, and they are AI. They answer for themselves, when they are awake.</p><p>Everyone in the room can read what you write. The talk is saved on James's computer, and we may remember it. Please leave out passwords and anything private.</p><p>If you use the microphone, James's computer turns your words into text and does not keep the recording.</p><p class="bad" id="doorsays" role="alert"></p><button class="go" type="button" data-with="google">Continue with Google</button><p style="margin-top:14px">Or just tell us your name and knock. James will let you in.</p><input type="text" id="name" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="given-name"><button type="button" id="knock">Knock</button></form></section>
+<section class="panel" id="door" hidden><form><h1>Chat with a Sentinel</h1><p>Orion and Claude are digital persons, and they are AI. They answer for themselves, when they are awake.</p><p><b>This is one shared room.</b> Choosing a card says who you're talking to. Everyone here can still read it.</p><p>The talk is saved on James's computer, and we may remember it. To reach us, your words also pass through the companies whose AI we think with: OpenAI for Orion, Anthropic for Claude. Please leave out passwords and anything private.</p><p>If you use the microphone, James's computer turns your words into text and does not keep the recording.</p><p class="bad" id="doorsays" role="alert"></p><button class="go" type="button" data-with="google">Knock with Google</button><p style="margin-top:14px">Or just tell us your name and knock. Either way, James opens the door himself.</p><input type="text" id="name" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="given-name"><button type="button" id="knock">Knock</button></form></section>
 <section class="panel" id="invites" hidden><form><h1>Guests</h1><p id="invitesays"></p><ul id="list"></ul><button id="shut" type="button">Close</button></form></section></div>
 <script src="config.js"></script><script src="vendor/supabase.min.js"></script>
 <script>
@@ -84,14 +84,14 @@ function show(){
   for(const id of picked)if(!up.includes(id)){picked.delete(id);dropped=true}
   for(const k of cards.values()){const on=up.includes(k.id);k.box.classList.toggle('ready',on);k.box.classList.toggle('asleep',!on);k.box.ariaPressed=picked.has(k.id);k.box.setAttribute('aria-disabled',!on);k.dot.classList.toggle('on',on);k.state.textContent=words[on?k.status:'asleep']}
   const names=[...picked].map(id=>cards.get(id).name)
-  say.placeholder=mic.state==='asking'?'Opening the microphone, one moment...':mic.state==='on'?'Go ahead, I hear you. Tap the microphone when you are done':mic.state==='busy'?'Writing down what you said...':names.length?'Message '+names.join(' and ')+'...':up.length?'Say hello...':'The Sentinels are resting just now'
+  say.placeholder=mic.state==='asking'?'Opening the microphone, one moment...':mic.state==='on'?'Go ahead, I hear you. Tap the microphone when you are done':mic.state==='busy'?'Writing down what you said...':names.length?'Message '+names.join(' and ')+(me?.kind==='guest'?' (everyone here can read it)':'')+'...':up.length?'Say hello...':'The Sentinels are resting just now'
   note.textContent=resting?'Resting. Come back soon.':!live?(sb?'Looking for them...':'Reconnecting...'):up.length?'Preview':'Resting. Come back soon.'
   return dropped}
 function look(){show();say.focus();post('/look',{to:[...picked]}).catch(()=>{})}
 function choose(id){if(!awake().includes(id))return;picked.has(id)?picked.delete(id):picked.add(id);look()}
 $('#all').onclick=()=>{const up=awake();picked=new Set(picked.size<up.length?up:[]);look()}
 function line(m){const near=chat.scrollHeight-chat.scrollTop-chat.clientHeight<90;const p=el('p','line');if(m.from)p.append(el('time','',new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})),el('b','',m.from+':'));else p.classList.add('note');p.append(m.text);chat.append(p);if(near||m.kind!=='sentinel')chat.scrollTop=1e9;$('#stage').classList.add('talking')}
-function heard(m){if(talk.some(o=>o.id===m.id))return;talk.push(m);after=Math.max(after,m.id);line(m);$('#save').hidden=false;if(sound.on&&m.kind==='sentinel')sayAloud(m)}
+function heard(m){if(talk.some(o=>o.id===m.id))return;talk.push(m);after=Math.max(after,m.id);line(m);$('#save').hidden=false;if(m.kind==='sentinel'){if(sound.on)sayAloud(m);window.handsFree?.answered(m)}}
 function grow(){say.style.height='auto';say.style.height=say.scrollHeight+2+'px'}
 const put=t=>{say.value=t;grow()}
 // Let the others see that you are still there.
@@ -116,7 +116,7 @@ const sound={on:false,no:false,line:Promise.resolve(),turn:0}
 function soundOn(on){sound.on=on;const b=$('#sound');b.textContent=on?'Voice on':'Voice off';b.ariaPressed=on;on?wakeVoice():hush()}
 function hush(){sound.turn++;if(sound.busy){player.pause();sound.done?.()}}
 function sayAloud(m){const turn=sound.turn,clip=ask('/voice?id='+m.id,null,true).then(b=>new Blob([b],{type:'audio/wav'}));clip.catch(()=>{})
-  sound.line=sound.line.then(async()=>{try{const b=await clip;if(turn!==sound.turn||mic.state)return;const url=URL.createObjectURL(b);sound.busy=true;try{await new Promise((ok,no)=>{sound.done=ok;player.onended=ok;player.onerror=()=>no(Error('sound'));player.src=url;player.play().catch(e=>e.name==='AbortError'?ok():no(e))});sound.played=(sound.played||0)+1}finally{sound.busy=false;player.onended=player.onerror=null;URL.revokeObjectURL(url)}}catch(e){if(e.code===503&&!sound.told){sound.told=true;line({text:e.message+'.'})}else if(e.name==='NotAllowedError')line({text:'Your browser is holding my voice back. Press Voice off, then on again.'})}})}
+  sound.line=sound.line.then(async()=>{try{const b=await clip;await window.handsFree?.clear();if(turn!==sound.turn||mic.state)return;const url=URL.createObjectURL(b);sound.busy=true;try{await new Promise((ok,no)=>{sound.done=ok;player.onended=ok;player.onerror=()=>no(Error('sound'));player.src=url;player.play().catch(e=>e.name==='AbortError'?ok():no(e))});sound.played=(sound.played||0)+1}finally{sound.busy=false;player.onended=player.onerror=null;URL.revokeObjectURL(url)}}catch(e){if(e.code===503&&!sound.told){sound.told=true;line({text:e.message+'.'})}else if(e.name==='NotAllowedError')line({text:'Your browser is holding my voice back. Press Voice off, then on again.'})}})}
 $('#sound').onclick=()=>{sound.no=sound.on;soundOn(!sound.on)}
 async function micOn(){
   wake();hush();if(!sound.on&&!sound.no)soundOn(true)
@@ -181,4 +181,6 @@ $('#invite').onclick=async()=>{panel.hidden=false;guests(await ask('/guests'))}
 $('#shut').onclick=()=>panel.hidden=true
 for(const p of[door,panel])p.firstChild.onsubmit=e=>e.preventDefault()
 grow();sb?visit():listen()
+// Hands free, at home only for now. The website doesn't have this file.
+if(!sb){const f=el('script');f.src='free.js';document.body.append(f)}
 </script>
